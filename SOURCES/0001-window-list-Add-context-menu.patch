@@ -331,7 +331,7 @@ index 1c46791..7a9d392 100644
 +                for (let i = 0; i < windows.length; i++) {
 +                    let windowTitle = new WindowTitle(windows[i]);
 +                    let item = new PopupMenu.PopupBaseMenuItem();
-+                    item.actor.add_actor(windowTitle.actor);
++                    item.addActor(windowTitle.actor);
 +                    item._window = windows[i];
 +                    this._menu.addMenuItem(item);
 +                }

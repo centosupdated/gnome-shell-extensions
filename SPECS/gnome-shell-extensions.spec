@@ -6,7 +6,7 @@
 
 Name:           gnome-shell-extensions
 Version:        3.8.4
-Release:        2%{?dist}
+Release:        9%{?dist}
 Summary:        Modify and extend GNOME Shell functionality and behavior
 
 Group:          User Interface/Desktops
@@ -15,12 +15,20 @@ License:        GPLv2+ and BSD
 URL:            http://live.gnome.org/GnomeShell/Extensions
 Source0:        http://ftp.gnome.org/pub/GNOME/sources/%{name}/%{major_version}/%{name}-%{version}.tar.xz
 
-# upstream fix
-Patch0: places-volume.patch
-
 # RFE 3.10 backports
 Patch1: 0001-window-list-Add-context-menu.patch
 Patch2: 0002-apps-menu-Respect-user-s-favorite-apps-order.patch
+
+Patch3: translations.patch
+
+# https://bugzilla.redhat.com/show_bug.cgi?id=1031188
+Patch4: 0001-data-set-shell-classic-mode-via-env-variable-instead.patch
+
+# https://bugzilla.redhat.com/show_bug.cgi?id=1053069
+Patch5: 0001-classic-shade-panel-in-overview.patch
+
+# https://bugzilla.redhat.com/show_bug.cgi?id=1052990
+Patch6: 0001-apps-menu-add-logo-icon-to-Applications-menu.patch
 
 BuildRequires:  desktop-file-utils
 # BuildRequires:  gnome-common
@@ -97,6 +105,7 @@ Summary:        Classic Alt+Tab behavior for GNOME Shell
 Group:          User Interface/Desktops
 License:        GPLv2+
 Requires:       %{pkg_prefix}-common = %{version}-%{release}
+Requires:       nautilus
 
 %description -n %{pkg_prefix}-alternate-tab
 This GNOME Shell extension changes Alt+Tab to be window-based instead of
@@ -119,6 +128,7 @@ Summary:        Application menu for GNOME Shell
 Group:          User Interface/Desktops
 License:        GPLv2+
 Requires:       %{pkg_prefix}-common = %{version}-%{release}
+Requires:       gnome-shell >= 3.8.4-21%{?dist}
 
 %description  -n %{pkg_prefix}-apps-menu
 This GNOME Shell extension adds a GNOME 2.x style menu for applications.
@@ -251,7 +261,10 @@ and open display preferences quickly.
 %setup -q
 %patch1 -p1 -b .window-list-context-menu
 %patch2 -p1 -b .app-menu-favorites
-
+%patch3 -p1 -b .translations
+%patch4 -p1 -b .use-env-variable-for-session-mode
+%patch5 -p1 -b .shade-panel-in-overview
+%patch6 -p1 -b .apps-menu-add-logo-icon-to-Applications-menu
 
 %build
 # In case we build from a Git checkout
@@ -401,8 +414,34 @@ fi
 %posttrans -n %{pkg_prefix}-window-list
 /usr/bin/glib-compile-schemas %{_datadir}/glib-2.0/schemas/ &>/dev/null || :
 
-
 %changelog
+* Thu Feb 13 2014 Florian Müllner <fmuellner@redhat.com> - 3.8.4-9
+- Fix context menu backport
+  Resolves: #1025374
+
+* Mon Feb 10 2014 Debarshi Ray <rishi@fedoraproject.org> - 3.8.4-8
+- Add Requires: nautilus
+  Resolves: #1053753
+
+* Tue Jan 21 2014 Ray Strode <rstrode@redhat.com> - 3.8.4-7
+- Add logo to apps menu
+  Resolves: #1052990
+
+* Wed Jan 15 2014 Debarshi Ray <rishi@fedoraproject.org> - 3.8.4-6
+- Shade the overview panel
+  Resolves: #1053069
+
+* Tue Jan 07 2014 Ray Strode <rstrode@redhat.com> - 3.8.4-5
+- Use environment variable for session mode
+  Related: #1031188
+
+* Fri Dec 27 2013 Daniel Mach <dmach@redhat.com> - 3.8.4-4
+- Mass rebuild 2013-12-27
+
+* Thu Dec 12 2013 Matthias Clasen <mclasen@redhat.com> - 3.8.4-3
+- Update translations
+  Resolves: #1030349
+
 * Thu Oct 24 2013 Florian Müllner <fmuellner@redhat.com> - 3.8.4-2
 - Backport some classic-mode improvements from 3.10 cycle:
   - context menu in window list (close, minimize, maximize)
