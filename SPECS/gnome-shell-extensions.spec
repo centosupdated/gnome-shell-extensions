@@ -6,7 +6,7 @@
 
 Name:           gnome-shell-extensions
 Version:        3.8.4
-Release:        9%{?dist}
+Release:        10%{?dist}
 Summary:        Modify and extend GNOME Shell functionality and behavior
 
 Group:          User Interface/Desktops
@@ -29,6 +29,9 @@ Patch5: 0001-classic-shade-panel-in-overview.patch
 
 # https://bugzilla.redhat.com/show_bug.cgi?id=1052990
 Patch6: 0001-apps-menu-add-logo-icon-to-Applications-menu.patch
+
+# https://bugzilla.redhat.com/show_bug.cgi?id=1025374
+Patch7: window-list-fixes.patch
 
 BuildRequires:  desktop-file-utils
 # BuildRequires:  gnome-common
@@ -265,6 +268,7 @@ and open display preferences quickly.
 %patch4 -p1 -b .use-env-variable-for-session-mode
 %patch5 -p1 -b .shade-panel-in-overview
 %patch6 -p1 -b .apps-menu-add-logo-icon-to-Applications-menu
+%patch7 -p1 -b .window-list-fixes
 
 %build
 # In case we build from a Git checkout
@@ -415,6 +419,13 @@ fi
 /usr/bin/glib-compile-schemas %{_datadir}/glib-2.0/schemas/ &>/dev/null || :
 
 %changelog
+* Wed May 28 2014 Lubos Kocman <lkocman@redhat.com> - 3.8.4-10
+- Resolves: #1092926 (rebuild due incorrect dist)
+
+* Tue Feb 19 2014 Florian Müllner <fmuellner@redhat.com> - 3.8.4-10
+- Fix odd menu behavior in window list
+  Resolves: #1025374
+
 * Thu Feb 13 2014 Florian Müllner <fmuellner@redhat.com> - 3.8.4-9
 - Fix context menu backport
   Resolves: #1025374
