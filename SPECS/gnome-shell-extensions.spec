@@ -6,7 +6,7 @@
 
 Name:           gnome-shell-extensions
 Version:        3.8.4
-Release:        10%{?dist}
+Release:        12%{?dist}
 Summary:        Modify and extend GNOME Shell functionality and behavior
 
 Group:          User Interface/Desktops
@@ -419,8 +419,11 @@ fi
 /usr/bin/glib-compile-schemas %{_datadir}/glib-2.0/schemas/ &>/dev/null || :
 
 %changelog
-* Wed May 28 2014 Lubos Kocman <lkocman@redhat.com> - 3.8.4-10
-- Resolves: #1092926 (rebuild due incorrect dist)
+* Tue Oct 07 2014 David King <dking@redhat.com> 3.8.4-12
+- Rebuild for libgtop2 soversion change (#1082123)
+
+* Wed May 28 2014 Lubos Kocman <lkocman@redhat.com> - 3.8.4-11
+- Resolves: #1100332 (bump release against 0day)
 
 * Tue Feb 19 2014 Florian Müllner <fmuellner@redhat.com> - 3.8.4-10
 - Fix odd menu behavior in window list
