@@ -1,0 +1,28 @@
+From 3051fbc5dd204cc6dade56b9d395a4cfc3bcd698 Mon Sep 17 00:00:00 2001
+From: Siteshwar Vashisht <svashisht@redhat.com>
+Date: Tue, 9 Jun 2015 17:43:20 +0530
+Subject: [PATCH] apps-menu: Fix call to open_new_window()
+
+The function never had a timestamp parameter, the parameter that was
+added at some point is a workspace index. Ouch, this has gone unspotted
+since the original AxeMenu extension was adapted for the apps-menu ...
+---
+ extensions/apps-menu/extension.js | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/extensions/apps-menu/extension.js b/extensions/apps-menu/extension.js
+index f8438fd..5ac4e8e 100644
+--- a/extensions/apps-menu/extension.js
++++ b/extensions/apps-menu/extension.js
+@@ -74,7 +74,7 @@ const ApplicationMenuItem = new Lang.Class({
+     },
+ 
+     activate: function(event) {
+-	this._app.open_new_window(event.get_time());
++	this._app.open_new_window(-1);
+         this._button.selectCategory(null, null);
+         this._button.menu.toggle();
+ 	this.parent(event);
+-- 
+2.4.3
+

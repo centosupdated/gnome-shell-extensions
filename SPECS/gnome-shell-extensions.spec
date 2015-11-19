@@ -5,8 +5,8 @@
 %global pkg_prefix gnome-shell-extension
 
 Name:           gnome-shell-extensions
-Version:        3.8.4
-Release:        12%{?dist}
+Version:        3.14.4
+Release:        13%{?dist}
 Summary:        Modify and extend GNOME Shell functionality and behavior
 
 Group:          User Interface/Desktops
@@ -14,25 +14,6 @@ Group:          User Interface/Desktops
 License:        GPLv2+ and BSD
 URL:            http://live.gnome.org/GnomeShell/Extensions
 Source0:        http://ftp.gnome.org/pub/GNOME/sources/%{name}/%{major_version}/%{name}-%{version}.tar.xz
-
-# RFE 3.10 backports
-Patch1: 0001-window-list-Add-context-menu.patch
-Patch2: 0002-apps-menu-Respect-user-s-favorite-apps-order.patch
-
-Patch3: translations.patch
-
-# https://bugzilla.redhat.com/show_bug.cgi?id=1031188
-Patch4: 0001-data-set-shell-classic-mode-via-env-variable-instead.patch
-
-# https://bugzilla.redhat.com/show_bug.cgi?id=1053069
-Patch5: 0001-classic-shade-panel-in-overview.patch
-
-# https://bugzilla.redhat.com/show_bug.cgi?id=1052990
-Patch6: 0001-apps-menu-add-logo-icon-to-Applications-menu.patch
-
-# https://bugzilla.redhat.com/show_bug.cgi?id=1025374
-Patch7: window-list-fixes.patch
-
 BuildRequires:  desktop-file-utils
 # BuildRequires:  gnome-common
 BuildRequires:  intltool
@@ -41,25 +22,36 @@ BuildRequires:  pkgconfig(libgtop-2.0)
 Requires:       gnome-shell >= %{min_gs_version}
 BuildArch:      noarch
 
+Patch1: 0001-classic-shade-panel-in-overview.patch
+Patch2: 0001-apps-menu-add-logo-icon-to-Applications-menu.patch
+Patch3: 0001-Use-a-proper-arrows-instead-of-UTF8.patch
+Patch4: add-extra-extensions.patch
+Patch5: 0001-apps-menu-Fix-call-to-open_new_window.patch
+Patch6: scale-window-list-with-text.patch
+Patch7: support-headless-mode.patch
+Patch8: 0001-window-list-Don-t-consider-skip-taskbar-windows-for-.patch
+Patch9: 0001-workspace-indicator-Use-consistent-workspace-numberi.patch
+Patch10: fix-apps-menu-panel-shortcut.patch
+Patch11: multi-monitor-window-list.patch
+
 %description
 GNOME Shell Extensions is a collection of extensions providing additional and
 optional functionality to GNOME Shell.
 
 Enabled extensions:
   * alternate-tab
-  * alternative-status-menu
   * apps-menu
   * auto-move-windows
   * drive-menu
   * launch-new-instance
   * native-window-placement
   * places-menu
+  * screenshot-window-sizer
   * systemMonitor
   * user-theme
   * window-list
   * windowsNavigator
   * workspace-indicator
-  * xrandr-indicator
 
 
 %package -n %{pkg_prefix}-common
@@ -67,8 +59,15 @@ Summary:        Files common to GNOME Shell Extensions
 Group:          User Interface/Desktops
 License:        GPLv2+
 Requires:       gnome-shell >= %{min_gs_version}
-# Dock extension no longer provides by GNOME Shell extensions >= 3.7.1
+# Dock extension no longer provided by GNOME Shell extensions >= 3.7.1
 Obsoletes:      %{pkg_prefix}-dock < 3.7.1
+# Alternative-status-menu extension no longer provided by GNOME Shell extensions >= 3.9.5
+Obsoletes:      %{pkg_prefix}-alternative-status-menu < 3.9.5
+# Xrandr-indicator extension no longer provided by GNOME Shell extensions >= 3.9.5
+Obsoletes:      %{pkg_prefix}-xrandr-indicator < 3.9.90
+# Obsolete extensions dropped in favor of schema overrides by upstream
+Obsoletes:       %{pkg_prefix}-default-min-max < 3.9.3-1
+Obsoletes:       %{pkg_prefix}-static-workspaces < 3.9.3-1
 
 %description -n %{pkg_prefix}-common
 GNOME Shell Extensions is a collection of extensions providing additional and
@@ -85,6 +84,7 @@ Requires:       %{pkg_prefix}-apps-menu = %{version}-%{release}
 Requires:       %{pkg_prefix}-launch-new-instance = %{version}-%{release}
 Requires:       %{pkg_prefix}-places-menu = %{version}-%{release}
 Requires:       %{pkg_prefix}-window-list = %{version}-%{release}
+Requires:       nautilus
 # Obsolete fallback mode components
 Obsoletes:      gnome-applets < 1:3.5.92-5
 %global gnome_applet_sensors_obsolete_ver 3.0.0-6
@@ -94,9 +94,6 @@ Obsoletes:      gnome-applet-sensors-devel < %{gnome_applet_sensors_obsolete_ver
 Obsoletes:      gnome-panel < %{gnome_panel_obsolete_ver}
 Obsoletes:      gnome-panel-devel < %{gnome_panel_obsolete_ver}
 Obsoletes:      gnome-panel-libs < %{gnome_panel_obsolete_ver}
-# Obsoletes mini-extensions dropped in 3.8.3
-Obsoletes:      %{pkg_prefix}-default-min-max < 3.8.3
-Obsoletes:      %{pkg_prefix}-static-workspaces < 3.8.3
 
 %description -n gnome-classic-session
 This package contains the required components for the GNOME Shell "classic"
@@ -108,22 +105,10 @@ Summary:        Classic Alt+Tab behavior for GNOME Shell
 Group:          User Interface/Desktops
 License:        GPLv2+
 Requires:       %{pkg_prefix}-common = %{version}-%{release}
-Requires:       nautilus
 
 %description -n %{pkg_prefix}-alternate-tab
 This GNOME Shell extension changes Alt+Tab to be window-based instead of
 app-based.
-
-
-%package -n %{pkg_prefix}-alternative-status-menu
-Summary:        Power Off Item in GNOME Shell status menu
-Group:          User Interface/Desktops
-License:        GPLv2+
-Requires:       %{pkg_prefix}-common = %{version}-%{release}
-
-%description -n %{pkg_prefix}-alternative-status-menu
-This GNOME Shell extension adds a power off item in the status menu, and
-provides the ability to hibernate.
 
 
 %package -n %{pkg_prefix}-apps-menu
@@ -131,7 +116,7 @@ Summary:        Application menu for GNOME Shell
 Group:          User Interface/Desktops
 License:        GPLv2+
 Requires:       %{pkg_prefix}-common = %{version}-%{release}
-Requires:       gnome-shell >= 3.8.4-21%{?dist}
+Requires:       gnome-menus
 
 %description  -n %{pkg_prefix}-apps-menu
 This GNOME Shell extension adds a GNOME 2.x style menu for applications.
@@ -147,6 +132,16 @@ Requires:       %{pkg_prefix}-common = %{version}-%{release}
 This GNOME Shell extension enables easy workspace management. A specific
 workspace can be assigned to each application as soon as it creates a window, in
 a manner configurable with a GSettings key.
+
+
+%package -n %{pkg_prefix}-dash-to-dock
+Summary:        Show the dash outside the activities overview
+Group:          User Interface/Desktops
+License:        GPLv2+
+Requires:       %{pkg_prefix}-common = %{version}-%{release}
+
+%description -n %{pkg_prefix}-dash-to-dock
+This GNOME Shell extension makes the dash available outside the activities overview.
 
 
 %package -n %{pkg_prefix}-drive-menu
@@ -182,6 +177,16 @@ This GNOME Shell extension provides additional configurability for the window
 layout in the overview, including a mechanism similar to KDE4.
 
 
+%package -n %{pkg_prefix}-panel-favorites
+Summary:        Favorite launchers in GNOME Shell's top bar
+Group:          User Interface/Desktops
+License:        GPLv2+
+Requires:       %{pkg_prefix}-common = %{version}-%{release}
+
+%description -n %{pkg_prefix}-panel-favorites
+This GNOME Shell extension adds favorite launchers to the top bar.
+
+
 %package -n %{pkg_prefix}-places-menu
 Summary:        Places status menu for GNOME Shell
 Group:          User Interface/Desktops
@@ -191,6 +196,17 @@ Requires:       %{pkg_prefix}-common = %{version}-%{release}
 %description -n %{pkg_prefix}-places-menu
 This GNOME Shell extension add a system status menu for quickly navigating
 places in the system.
+
+
+%package -n %{pkg_prefix}-screenshot-window-sizer
+Summary:        Screenshot window sizer for GNOME Shell
+Group:          User Interface/Desktops
+License:        GPLv2+
+Requires:       %{pkg_prefix}-common = %{version}-%{release}
+
+%description -n %{pkg_prefix}-screenshot-window-sizer
+This GNOME Shell extension allows to easily resize windows for GNOME Software
+screenshots.
 
 
 %package -n %{pkg_prefix}-systemMonitor
@@ -204,6 +220,16 @@ Requires:       libgtop2
 
 %description -n %{pkg_prefix}-systemMonitor
 This GNOME Shell extension is a message tray indicator for CPU and memory usage.
+
+
+%package -n %{pkg_prefix}-top-icons
+Summary:        Show legacy icons on top
+Group:          User Interface/Desktops
+License:        GPLv2+
+Requires:       %{pkg_prefix}-common = %{version}-%{release}
+
+%description -n %{pkg_prefix}-top-icons
+This GNOME Shell extension moves legacy tray icons into the top bar.
 
 
 %package -n %{pkg_prefix}-user-theme
@@ -249,28 +275,24 @@ This GNOME Shell extension add a system status menu for quickly changing
 workspaces.
 
 
-%package -n %{pkg_prefix}-xrandr-indicator
-Summary:        GNOME Shell status menu for rotating monitors
-Group:          User Interface/Desktops
-License:        GPLv2+
-Requires:       %{pkg_prefix}-common = %{version}-%{release}
-
-%description  -n %{pkg_prefix}-xrandr-indicator
-This GNOME Shell extension adds a status menu to let rotate the laptop monitor
-and open display preferences quickly.
-
-
 %prep
 %setup -q
-%patch1 -p1 -b .window-list-context-menu
-%patch2 -p1 -b .app-menu-favorites
-%patch3 -p1 -b .translations
-%patch4 -p1 -b .use-env-variable-for-session-mode
-%patch5 -p1 -b .shade-panel-in-overview
-%patch6 -p1 -b .apps-menu-add-logo-icon-to-Applications-menu
-%patch7 -p1 -b .window-list-fixes
+
+%patch1 -p1 -b .shade-panel-in-overview
+%patch2 -p1 -b .brand-applications-menu
+%patch3 -p1 -b .fix-menu-arrows
+%patch4 -p1 -b .add-extra-extensions
+%patch5 -p1 -b .fix-open-new-window
+%patch6 -p1 -b .scale-window-list
+%patch7 -p1 -b .support-headless-mode
+%patch8 -p1 -b .fix-window-list-sorting
+%patch9 -p1 -b .use-consistent-workspace-numbering
+%patch10 -p1 -b .fix-apps-menu-panel-shortcut
+%patch11 -p1 -b .multi-monitor-window-list
+
 
 %build
+autoreconf -f
 # In case we build from a Git checkout
 [ -x autogen.sh ] && NOCONFIGURE=1 ./autogen.sh 
 %configure  --enable-extensions="all"
@@ -278,15 +300,17 @@ make %{?_smp_mflags}
 
 
 %install
-make install DESTDIR=$RPM_BUILD_ROOT
+%make_install
 
 # Drop useless example extension
 rm -r $RPM_BUILD_ROOT%{_datadir}/gnome-shell/extensions/example*/
 rm $RPM_BUILD_ROOT%{_datadir}/glib-2.0/schemas/org.gnome.shell.extensions.example.gschema.xml
 
-desktop-file-validate $RPM_BUILD_ROOT%{_datadir}/applications/gnome-shell-classic.desktop
-
 %find_lang %{name}
+
+
+%check
+desktop-file-validate $RPM_BUILD_ROOT%{_datadir}/applications/gnome-shell-classic.desktop
 
 
 %files -n %{pkg_prefix}-common -f %{name}.lang
@@ -296,21 +320,15 @@ desktop-file-validate $RPM_BUILD_ROOT%{_datadir}/applications/gnome-shell-classi
 
 %files -n gnome-classic-session
 %{_datadir}/applications/gnome-shell-classic.desktop
-%{_datadir}/glib-2.0/schemas/org.gnome.shell.extensions.classic-overrides.gschema.xml
 %{_datadir}/gnome-session/sessions/gnome-classic.session
 %{_datadir}/gnome-shell/modes/classic.json
 %{_datadir}/gnome-shell/theme/*.svg
 %{_datadir}/gnome-shell/theme/gnome-classic.css
 %{_datadir}/xsessions/gnome-classic.desktop
-
+%{_datadir}/glib-2.0/schemas/org.gnome.shell.extensions.classic-overrides.gschema.xml
 
 %files -n %{pkg_prefix}-alternate-tab
 %{_datadir}/gnome-shell/extensions/alternate-tab*/
-
-
-%files -n %{pkg_prefix}-alternative-status-menu
-%{_datadir}/glib-2.0/schemas/org.gnome.shell.extensions.alternative-status-menu.gschema.xml
-%{_datadir}/gnome-shell/extensions/alternative-status-menu*/
 
 
 %files -n %{pkg_prefix}-apps-menu
@@ -321,6 +339,9 @@ desktop-file-validate $RPM_BUILD_ROOT%{_datadir}/applications/gnome-shell-classi
 %{_datadir}/glib-2.0/schemas/org.gnome.shell.extensions.auto-move-windows.gschema.xml
 %{_datadir}/gnome-shell/extensions/auto-move-windows*/
 
+%files -n %{pkg_prefix}-dash-to-dock
+%{_datadir}/glib-2.0/schemas/org.gnome.shell.extensions.dash-to-dock.gschema.xml
+%{_datadir}/gnome-shell/extensions/dash-to-dock*/
 
 %files -n %{pkg_prefix}-drive-menu
 %{_datadir}/gnome-shell/extensions/drive-menu*/
@@ -334,13 +355,24 @@ desktop-file-validate $RPM_BUILD_ROOT%{_datadir}/applications/gnome-shell-classi
 %{_datadir}/glib-2.0/schemas/org.gnome.shell.extensions.native-window-placement.gschema.xml
 %{_datadir}/gnome-shell/extensions/native-window-placement*/
 
+%files -n %{pkg_prefix}-panel-favorites
+%{_datadir}/gnome-shell/extensions/panel-favorites*/
 
 %files -n %{pkg_prefix}-places-menu
 %{_datadir}/gnome-shell/extensions/places-menu*/
 
 
+%files -n %{pkg_prefix}-screenshot-window-sizer
+%{_datadir}/glib-2.0/schemas/org.gnome.shell.extensions.screenshot-window-sizer.gschema.xml
+%{_datadir}/gnome-shell/extensions/screenshot-window-sizer*/
+
+
 %files -n %{pkg_prefix}-systemMonitor
 %{_datadir}/gnome-shell/extensions/systemMonitor*/
+
+
+%files -n %{pkg_prefix}-top-icons
+%{_datadir}/gnome-shell/extensions/top-icons*/
 
 
 %files -n %{pkg_prefix}-user-theme
@@ -361,10 +393,6 @@ desktop-file-validate $RPM_BUILD_ROOT%{_datadir}/applications/gnome-shell-classi
 %{_datadir}/gnome-shell/extensions/workspace-indicator*/
 
 
-%files -n %{pkg_prefix}-xrandr-indicator
-%{_datadir}/gnome-shell/extensions/xrandr-indicator*/
-
-
 %postun -n gnome-classic-session
 if [ $1 -eq 0 ]; then
   /usr/bin/glib-compile-schemas %{_datadir}/glib-2.0/schemas/ &>/dev/null || :
@@ -374,21 +402,21 @@ fi
 /usr/bin/glib-compile-schemas %{_datadir}/glib-2.0/schemas/ &>/dev/null || :
 
 
-%postun -n %{pkg_prefix}-alternative-status-menu
-if [ $1 -eq 0 ]; then
-  /usr/bin/glib-compile-schemas %{_datadir}/glib-2.0/schemas/ &>/dev/null || :
-fi
-
-%posttrans -n %{pkg_prefix}-alternative-status-menu
-/usr/bin/glib-compile-schemas %{_datadir}/glib-2.0/schemas/ &>/dev/null || :
-
-
 %postun -n %{pkg_prefix}-auto-move-windows
 if [ $1 -eq 0 ]; then
   /usr/bin/glib-compile-schemas %{_datadir}/glib-2.0/schemas/ &>/dev/null || :
 fi
 
 %posttrans -n %{pkg_prefix}-auto-move-windows
+/usr/bin/glib-compile-schemas %{_datadir}/glib-2.0/schemas/ &>/dev/null || :
+
+
+%postun -n %{pkg_prefix}-dash-to-dock
+if [ $1 -eq 0 ]; then
+  /usr/bin/glib-compile-schemas %{_datadir}/glib-2.0/schemas/ &>/dev/null || :
+fi
+
+%posttrans -n %{pkg_prefix}-dash-to-dock
 /usr/bin/glib-compile-schemas %{_datadir}/glib-2.0/schemas/ &>/dev/null || :
 
 
@@ -419,6 +447,58 @@ fi
 /usr/bin/glib-compile-schemas %{_datadir}/glib-2.0/schemas/ &>/dev/null || :
 
 %changelog
+* Fri Sep 18 2015 Florian Müllner <fmuellner@redhat.com> - 3.14.4-13
+- Add option to display window-list on all monitors
+  Resolves: rhbz#1263368
+
+* Fri Sep 04 2015 Florian Müllner <fmuellner@redhat.com> - 3.14.4-12
+- Fix window list scaling in classic mode
+  Resolves: rhbz#1229324
+
+* Fri Sep 04 2015 Florian Müllner <fmuellner@redhat.com> - 3.14.4-11
+- Fix apps-menu taking over panel shortcut
+  Resolves: rhbz#1255702
+
+* Thu Sep 03 2015 Florian Müllner <fmuellner@redhat.com> - 3.14.4-10
+- Add back nautilus dependency to classic-session
+  Resolves: rhbz#1256722
+
+* Fri Jul 31 2015 Florian Müllner <fmuellner@redhat.com> - 3.14.4-9
+- Number workspaces consistently
+  Resolves: rhbz#1249018
+
+* Thu Jul 30 2015 Florian Müllner <fmuellner@redhat.com> - 3.14.4-8
+- Fix window list sorting
+  Resolves: rhbz#1025370
+
+* Fri Jul 24 2015 Florian Müllner <fmuellner@redhat.com> - 3.14.4-7
+- Support headless mode
+  Related: rhbz#1243856
+
+* Thu Jun 25 2015 Florian Müllner <fmuellner@redhat.com> - 3.14.4-6
+- Scale window list with text
+  Resolves: rhbz#1229324
+
+* Wed Jun 17 2015 Florian Müllner <fmuellner@redhat.com> - 3.14.4-5
+- Fix failure of apps-menu to open applications
+  Resolves: rhbz#1229676
+
+* Wed May 20 2015 Florian Müllner <fmuellner@redhat.com> - 3.14.4-4
+- Include additional (popular) extensions
+  Resolves: rhbz#1208513
+
+* Thu May 14 2015 Matthias Clasen <mclasen@redhat.com> - 3.14.4-3
+- Make the apps-menu package depend on gnome-menus
+- Resolves: #1221531
+
+* Tue May 12 2015 Florian Müllner <fmuellner@redhat.com> - 3.14.4-2
+- Backport menu arrow fix from 3.16
+- Related: #1174574
+
+* Mon Mar 23 2015 Florian Müllner <fmuellner@redhat.com> - 3.14.4-1
+- Update to 3.14.4
+- Resolves: #1174574
+
 * Tue Oct 07 2014 David King <dking@redhat.com> 3.8.4-12
 - Rebuild for libgtop2 soversion change (#1082123)
 
