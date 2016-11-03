@@ -6,7 +6,7 @@
 
 Name:           gnome-shell-extensions
 Version:        3.14.4
-Release:        13%{?dist}
+Release:        21%{?dist}
 Summary:        Modify and extend GNOME Shell functionality and behavior
 
 Group:          User Interface/Desktops
@@ -33,6 +33,10 @@ Patch8: 0001-window-list-Don-t-consider-skip-taskbar-windows-for-.patch
 Patch9: 0001-workspace-indicator-Use-consistent-workspace-numberi.patch
 Patch10: fix-apps-menu-panel-shortcut.patch
 Patch11: multi-monitor-window-list.patch
+Patch12: 0001-apps-menu-Explicitly-set-label_actor.patch
+Patch13: 0001-alternateTab-Adjust-to-gnome-shell-changes.patch
+Patch14: gnome-shell-extension-translations.patch
+Patch15: 0001-apps-menu-Handle-.desktop-files-from-non-standard-di.patch
 
 %description
 GNOME Shell Extensions is a collection of extensions providing additional and
@@ -48,6 +52,7 @@ Enabled extensions:
   * places-menu
   * screenshot-window-sizer
   * systemMonitor
+  * updates-dialog
   * user-theme
   * window-list
   * windowsNavigator
@@ -231,6 +236,14 @@ Requires:       %{pkg_prefix}-common = %{version}-%{release}
 %description -n %{pkg_prefix}-top-icons
 This GNOME Shell extension moves legacy tray icons into the top bar.
 
+%package -n %{pkg_prefix}-updates-dialog
+Summary:        Show a modal dialog when there are software updates
+Group:          User Interface/Desktops
+License:        GPLv2+
+Requires:       %{pkg_prefix}-common = %{version}-%{release}
+
+%description -n %{pkg_prefix}-updates-dialog
+This GNOME Shell extension shows a modal dialog when there are software updates
 
 %package -n %{pkg_prefix}-user-theme
 Summary:        Support for custom themes in GNOME Shell
@@ -289,6 +302,10 @@ workspaces.
 %patch9 -p1 -b .use-consistent-workspace-numbering
 %patch10 -p1 -b .fix-apps-menu-panel-shortcut
 %patch11 -p1 -b .multi-monitor-window-list
+%patch12 -p1 -b .fix-menu-category-accessibility
+%patch13 -p1 -b .adjust-to-switcher-changes
+%patch14 -p1 -b .update-translations
+%patch15 -p1 -b .fix-menu-entries-from-non-standard-locations
 
 
 %build
@@ -375,6 +392,11 @@ desktop-file-validate $RPM_BUILD_ROOT%{_datadir}/applications/gnome-shell-classi
 %{_datadir}/gnome-shell/extensions/top-icons*/
 
 
+%files -n %{pkg_prefix}-updates-dialog
+%{_datadir}/glib-2.0/schemas/org.gnome.shell.extensions.updates-dialog.gschema.xml
+%{_datadir}/gnome-shell/extensions/updates-dialog*/
+
+
 %files -n %{pkg_prefix}-user-theme
 %{_datadir}/glib-2.0/schemas/org.gnome.shell.extensions.user-theme.gschema.xml
 %{_datadir}/gnome-shell/extensions/user-theme*/
@@ -429,6 +451,15 @@ fi
 /usr/bin/glib-compile-schemas %{_datadir}/glib-2.0/schemas/ &>/dev/null || :
 
 
+%postun -n %{pkg_prefix}-updates-dialog
+if [ $1 -eq 0 ]; then
+  /usr/bin/glib-compile-schemas %{_datadir}/glib-2.0/schemas/ &>/dev/null || :
+fi
+
+%posttrans -n %{pkg_prefix}-updates-dialog
+/usr/bin/glib-compile-schemas %{_datadir}/glib-2.0/schemas/ &>/dev/null || :
+
+
 %postun -n %{pkg_prefix}-user-theme
 if [ $1 -eq 0 ]; then
   /usr/bin/glib-compile-schemas %{_datadir}/glib-2.0/schemas/ &>/dev/null || :
@@ -447,6 +478,38 @@ fi
 /usr/bin/glib-compile-schemas %{_datadir}/glib-2.0/schemas/ &>/dev/null || :
 
 %changelog
+* Wed Sep 07 2016 Florian Müllner <fmuellner@redhat.com> - 3.14.4-21
+- Improve menu category accessibility further
+  Related: rhbz#1263128
+
+* Fri Jul 08 2016 Florian Müllner <fmuellner@redhat.com> - 3.14.4-20
+- Fix handling of menu entries from non-standard locations
+  Resolves: #1353249
+
+* Tue Jun 28 2016 Florian Müllner <fmuellner@redhat.com> - 3.14.4-19
+- Update translations
+  Resolves: #1304265
+
+* Fri Jun 10 2016 Florian Müllner <fmuellner@redhat.com> - 3.14.4-18
+- Adjust to changes from backported gnome-shell patches
+  Resolves: #1343953
+
+* Thu May 12 2016 Florian Müllner <fmuellner@redhat.com> - 3.14.4-17
+- Fix updates-dialog schema errors
+  Related: rhbz#1302864
+
+* Thu Mar 17 2016 Florian Müllner <fmuellner@redhat.com> - 3.14.4-16
+- Fix menu category accessibility
+  Related: rhbz#1263128
+
+* Fri Mar 04 2016 Florian Müllner <fmuellner@redhat.com> - 3.14.4-15
+- Add updates-dialog extension
+  Related: rhbz#1302864
+
+* Tue Sep 22 2015 Florian Müllner <fmuellner@redhat.com> - 3.14.4-14
+- Fix rebase error in last patch series
+  Related: rhbz#1263368
+
 * Fri Sep 18 2015 Florian Müllner <fmuellner@redhat.com> - 3.14.4-13
 - Add option to display window-list on all monitors
   Resolves: rhbz#1263368

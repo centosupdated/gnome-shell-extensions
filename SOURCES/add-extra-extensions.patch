@@ -1,7 +1,7 @@
 From 3743256a1975c911f07043f20e1ff861ad14b7b3 Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Florian=20M=C3=BCllner?= <fmuellner@gnome.org>
 Date: Wed, 20 May 2015 17:44:50 +0200
-Subject: [PATCH 1/3] Add top-icons extension
+Subject: [PATCH 1/4] Add top-icons extension
 
 ---
  configure.ac                          |   5 +-
@@ -276,13 +276,13 @@ index 0000000..25134b6
 @@ -0,0 +1 @@
 +/* This extensions requires no special styling */
 -- 
-2.3.6
+2.7.2
 
 
 From 5ae70e47ef5417e556b1c5ec5ecc456f3e3d8e38 Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Florian=20M=C3=BCllner?= <fmuellner@gnome.org>
 Date: Wed, 20 May 2015 18:05:41 +0200
-Subject: [PATCH 2/3] Add dash-to-dock extension
+Subject: [PATCH 2/4] Add dash-to-dock extension
 
 ---
  configure.ac                                       |    5 +-
@@ -9350,13 +9350,13 @@ index 0000000..e2ba893
 +    transition-duration: 250ms;
 +}
 -- 
-2.3.6
+2.7.2
 
 
 From 93c5d76ce1bd57a1bffb6bb98e23406553b320bf Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Florian=20M=C3=BCllner?= <fmuellner@gnome.org>
 Date: Wed, 20 May 2015 18:55:47 +0200
-Subject: [PATCH 3/3] Add panel-favorites extension
+Subject: [PATCH 3/4] Add panel-favorites extension
 
 ---
  configure.ac                                |   5 +-
@@ -9719,5 +9719,638 @@ index 0000000..120adac
 +    -y-offset: 6px;
 +}
 -- 
-2.3.6
+2.7.2
+
+
+From b579155a83474964f810b444df1c09f0b1c52b7b Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Florian=20M=C3=BCllner?= <fmuellner@gnome.org>
+Date: Fri, 4 Mar 2016 17:07:21 +0100
+Subject: [PATCH 4/4] Add updates-dialog extension
+
+---
+ configure.ac                                       |   5 +-
+ extensions/updates-dialog/Makefile.am              |   5 +
+ extensions/updates-dialog/extension.js             | 490 +++++++++++++++++++++
+ extensions/updates-dialog/metadata.json.in         |  10 +
+ ....shell.extensions.updates-dialog.gschema.xml.in |  30 ++
+ extensions/updates-dialog/stylesheet.css           |   1 +
+ po/POTFILES.in                                     |   2 +
+ 7 files changed, 541 insertions(+), 2 deletions(-)
+ create mode 100644 extensions/updates-dialog/Makefile.am
+ create mode 100644 extensions/updates-dialog/extension.js
+ create mode 100644 extensions/updates-dialog/metadata.json.in
+ create mode 100644 extensions/updates-dialog/org.gnome.shell.extensions.updates-dialog.gschema.xml.in
+ create mode 100644 extensions/updates-dialog/stylesheet.css
+
+diff --git a/configure.ac b/configure.ac
+index 92969e2..528a2a5 100644
+--- a/configure.ac
++++ b/configure.ac
+@@ -29,7 +29,7 @@ AC_SUBST([SHELL_VERSION])
+ dnl keep this in alphabetic order
+ CLASSIC_EXTENSIONS="apps-menu places-menu alternate-tab launch-new-instance window-list"
+ DEFAULT_EXTENSIONS="$CLASSIC_EXTENSIONS drive-menu screenshot-window-sizer windowsNavigator workspace-indicator"
+-ALL_EXTENSIONS="$DEFAULT_EXTENSIONS auto-move-windows dash-to-dock example native-window-placement panel-favorites systemMonitor top-icons user-theme"
++ALL_EXTENSIONS="$DEFAULT_EXTENSIONS auto-move-windows dash-to-dock example native-window-placement panel-favorites systemMonitor top-icons updates-dialog user-theme"
+ AC_SUBST(CLASSIC_EXTENSIONS, [$CLASSIC_EXTENSIONS])
+ AC_SUBST(ALL_EXTENSIONS, [$ALL_EXTENSIONS])
+ AC_ARG_ENABLE([extensions],
+@@ -66,7 +66,7 @@ for e in $enable_extensions; do
+ 					[AC_MSG_WARN([libgtop-2.0 not found, disabling systemMonitor])])
+ 			;;
+ dnl		keep this in alphabetic order
+-		alternate-tab|apps-menu|auto-move-windows|dash-to-dock|drive-menu|example|launch-new-instance|native-window-placement|panel-favorites|places-menu|screenshot-window-sizer|top-icons|user-theme|window-list|windowsNavigator|workspace-indicator)
++		alternate-tab|apps-menu|auto-move-windows|dash-to-dock|drive-menu|example|launch-new-instance|native-window-placement|panel-favorites|places-menu|screenshot-window-sizer|top-icons|updates-dialog|user-theme|window-list|windowsNavigator|workspace-indicator)
+ 			ENABLED_EXTENSIONS="$ENABLED_EXTENSIONS $e"
+ 			;;
+ 		*)
+@@ -92,6 +92,7 @@ AC_CONFIG_FILES([
+   extensions/screenshot-window-sizer/Makefile
+   extensions/systemMonitor/Makefile
+   extensions/top-icons/Makefile
++  extensions/updates-dialog/Makefile
+   extensions/user-theme/Makefile
+   extensions/window-list/Makefile
+   extensions/windowsNavigator/Makefile
+diff --git a/extensions/updates-dialog/Makefile.am b/extensions/updates-dialog/Makefile.am
+new file mode 100644
+index 0000000..4da9b17
+--- /dev/null
++++ b/extensions/updates-dialog/Makefile.am
+@@ -0,0 +1,5 @@
++EXTENSION_ID = updates-dialog
++
++include ../../extension.mk
++include ../../settings.mk
++
+diff --git a/extensions/updates-dialog/extension.js b/extensions/updates-dialog/extension.js
+new file mode 100644
+index 0000000..2fa62a5
+--- /dev/null
++++ b/extensions/updates-dialog/extension.js
+@@ -0,0 +1,490 @@
++/*
++ * Copyright (c) 2015 Red Hat, Inc.
++ *
++ * This program is free software; you can redistribute it and/or
++ * modify it under the terms of the GNU General Public License as
++ * published by the Free Software Foundation; either version 2 of the
++ * License, or (at your option) any later version.
++ *
++ * This program is distributed in the hope that it will be useful, but
++ * WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
++ * General Public License for more details.
++ *
++ * You should have received a copy of the GNU General Public License
++ * along with this program; if not, see <http://www.gnu.org/licenses/>.
++ */
++
++const Clutter = imports.gi.Clutter;
++const Gio = imports.gi.Gio;
++const GLib = imports.gi.GLib;
++const Lang = imports.lang;
++const Pango = imports.gi.Pango;
++const PkgKit = imports.gi.PackageKitGlib;
++const Polkit = imports.gi.Polkit;
++const Signals = imports.signals;
++const St = imports.gi.St;
++
++const EndSessionDialog = imports.ui.endSessionDialog;
++const Main = imports.ui.main;
++const ModalDialog = imports.ui.modalDialog;
++
++const ExtensionUtils = imports.misc.extensionUtils;
++const Me = ExtensionUtils.getCurrentExtension();
++const Convenience = Me.imports.convenience;
++
++const PkIface = '<node> \
++<interface name="org.freedesktop.PackageKit"> \
++    <method name="CreateTransaction"> \
++        <arg type="o" name="object_path" direction="out"/> \
++    </method> \
++    <signal name="UpdatesChanged"/> \
++</interface> \
++</node>';
++
++const PkOfflineIface = '<node> \
++<interface name="org.freedesktop.PackageKit.Offline"> \
++    <property name="UpdatePrepared" type="b" access="read"/> \
++    <property name="TriggerAction" type="s" access="read"/> \
++    <method name="Trigger"> \
++        <arg type="s" name="action" direction="in"/> \
++    </method> \
++    <method name="Cancel"/> \
++</interface> \
++</node>';
++
++const PkTransactionIface = '<node> \
++<interface name="org.freedesktop.PackageKit.Transaction"> \
++    <method name="SetHints"> \
++        <arg type="as" name="hints" direction="in"/> \
++    </method> \
++    <method name="GetUpdates"> \
++        <arg type="t" name="filter" direction="in"/> \
++    </method> \
++    <method name="UpdatePackages"> \
++        <arg type="t" name="transaction_flags" direction="in"/> \
++        <arg type="as" name="package_ids" direction="in"/> \
++    </method> \
++    <signal name="Package"> \
++        <arg type="u" name="info" direction="out"/> \
++        <arg type="s" name="package_id" direction="out"/> \
++        <arg type="s" name="summary" direction="out"/> \
++    </signal> \
++    <signal name="Finished"> \
++        <arg type="u" name="exit" direction="out"/> \
++        <arg type="u" name="runtime" direction="out"/> \
++    </signal> \
++</interface> \
++</node>';
++
++const LoginManagerIface = '<node> \
++<interface name="org.freedesktop.login1.Manager"> \
++<method name="Reboot"> \
++    <arg type="b" direction="in"/> \
++</method> \
++<method name="CanReboot"> \
++    <arg type="s" direction="out"/> \
++</method> \
++</interface> \
++</node>';
++
++const PkProxy = Gio.DBusProxy.makeProxyWrapper(PkIface);
++const PkOfflineProxy = Gio.DBusProxy.makeProxyWrapper(PkOfflineIface);
++const PkTransactionProxy = Gio.DBusProxy.makeProxyWrapper(PkTransactionIface);
++const LoginManagerProxy = Gio.DBusProxy.makeProxyWrapper(LoginManagerIface);
++
++let pkProxy = null;
++let pkOfflineProxy = null;
++let loginManagerProxy = null;
++let updatesDialog = null;
++let extensionSettings = null;
++let cancellable = null;
++
++let updatesCheckInProgress = false;
++let updatesCheckRequested = false;
++let securityUpdates = [];
++
++function getDetailText(period) {
++    let text = _("Important security updates need to be installed.\n");
++    if (period < 60)
++        text += ngettext("You can close this dialog and get %d minute to finish your work.",
++                         "You can close this dialog and get %d minutes to finish your work.",
++                         period).format(period);
++    else
++        text += ngettext("You can close this dialog and get %d hour to finish your work.",
++                         "You can close this dialog and get %d hours to finish your work.",
++                         Math.floor(period / 60)).format(Math.floor(period / 60));
++    return text;
++}
++
++const UpdatesDialog = new Lang.Class({
++    Name: 'UpdatesDialog',
++    Extends: ModalDialog.ModalDialog,
++
++    _init: function(settings) {
++        this.parent({ styleClass: 'end-session-dialog',
++                      destroyOnClose: false });
++
++        this._gracePeriod = settings.get_uint('grace-period');
++        this._gracePeriod = Math.min(Math.max(10, this._gracePeriod), 24*60);
++        this._lastWarningPeriod = settings.get_uint('last-warning-period');
++        this._lastWarningPeriod = Math.min(Math.max(1, this._lastWarningPeriod), this._gracePeriod - 1);
++        this._lastWarnings = settings.get_uint('last-warnings');
++        this._lastWarnings = Math.min(Math.max(1, this._lastWarnings),
++                                      Math.floor((this._gracePeriod - 1) / this._lastWarningPeriod));
++
++        let messageLayout = new St.BoxLayout({ vertical: true,
++                                               style_class: 'end-session-dialog-layout' });
++        this.contentLayout.add(messageLayout,
++                               { x_fill: true,
++                                 y_fill: true,
++                                 y_expand: true });
++
++        let subjectLabel = new St.Label({ style_class: 'end-session-dialog-subject',
++                                          style: 'padding-bottom: 1em;',
++                                          text: _("Important security updates") });
++        messageLayout.add(subjectLabel,
++                          { x_fill:  false,
++                            y_fill:  false,
++                            x_align: St.Align.START,
++                            y_align: St.Align.START });
++
++        this._detailLabel = new St.Label({ style_class: 'end-session-dialog-description',
++                                           style: 'padding-bottom: 0em;',
++                                           text: getDetailText(this._gracePeriod) });
++        this._detailLabel.clutter_text.ellipsize = Pango.EllipsizeMode.NONE;
++        this._detailLabel.clutter_text.line_wrap = true;
++
++        messageLayout.add(this._detailLabel,
++                          { y_fill:  true,
++                            y_align: St.Align.START });
++
++        let buttons = [{ action: Lang.bind(this, this.close),
++                         label:  _("Close"),
++                         key:    Clutter.Escape },
++                       { action: Lang.bind(this, this._done),
++                         label:  _("Restart &amp; Install") }];
++
++        this.setButtons(buttons);
++
++        this._openTimeoutId = 0;
++        this.connect('destroy', Lang.bind(this, this._clearOpenTimeout));
++
++        this._startTimer();
++    },
++
++    _clearOpenTimeout: function() {
++        if (this._openTimeoutId > 0) {
++            GLib.source_remove(this._openTimeoutId);
++            this._openTimeoutId = 0;
++        }
++    },
++
++    tryOpen: function() {
++        if (this._openTimeoutId > 0 || this.open())
++            return;
++
++        this._openTimeoutId = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, 1,
++                                                       Lang.bind(this, function() {
++                                                           if (!this.open())
++                                                               return GLib.SOURCE_CONTINUE;
++
++                                                           this._clearOpenTimeout();
++                                                           return GLib.SOURCE_REMOVE;
++                                                       }));
++    },
++
++    _startTimer: function() {
++        this._secondsLeft = this._gracePeriod*60;
++
++        this._timerId = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, 1, Lang.bind(this,
++            function() {
++                this._secondsLeft -= 1;
++                let minutesLeft = this._secondsLeft / 60;
++                let periodLeft = Math.floor(minutesLeft);
++
++                if (this._secondsLeft == 60 ||
++                    (periodLeft > 0 && periodLeft <= this._lastWarningPeriod * this._lastWarnings &&
++                     minutesLeft % this._lastWarningPeriod == 0)) {
++                    this.tryOpen();
++                    this._detailLabel.text = getDetailText(periodLeft);
++                }
++
++                if (this._secondsLeft > 0) {
++                    if (this._secondsLeft < 60) {
++                        let seconds = EndSessionDialog._roundSecondsToInterval(this._gracePeriod*60, this._secondsLeft, 10);
++                        this._detailLabel.text =
++                            _("Important security updates need to be installed now.\n") +
++                            ngettext("This computer will restart in %d second.",
++                                     "This computer will restart in %d seconds.",
++                                     seconds).format(seconds);
++                    }
++                    return GLib.SOURCE_CONTINUE;
++                }
++
++                this._done();
++                return GLib.SOURCE_REMOVE;
++            }));
++        this.connect('destroy', Lang.bind(this, function() {
++            if (this._timerId > 0) {
++                GLib.source_remove(this._timerId);
++                this._timerId = 0;
++            }
++        }));
++    },
++
++    _done: function() {
++        this.emit('done');
++        this.destroy();
++    },
++
++    getState: function() {
++        return [this._gracePeriod, this._lastWarningPeriod, this._lastWarnings, this._secondsLeft];
++    },
++
++    setState: function(state) {
++        [this._gracePeriod, this._lastWarningPeriod, this._lastWarnings, this._secondsLeft] = state;
++    },
++});
++Signals.addSignalMethods(UpdatesDialog.prototype);
++
++function showDialog() {
++    if (updatesDialog)
++        return;
++
++    updatesDialog = new UpdatesDialog(extensionSettings);
++    updatesDialog.tryOpen();
++    updatesDialog.connect('destroy', function() { updatesDialog = null; });
++    updatesDialog.connect('done', function() {
++        if (pkOfflineProxy.TriggerAction == 'power-off' ||
++            pkOfflineProxy.TriggerAction == 'reboot') {
++            loginManagerProxy.RebootRemote(false);
++        } else {
++            pkOfflineProxy.TriggerRemote('reboot', function(result, error) {
++                if (!error)
++                    loginManagerProxy.RebootRemote(false);
++                else
++                    log('Failed to trigger offline update: %s'.format(error.message));
++            });
++        }
++    });
++}
++
++function cancelDialog(save) {
++    if (!updatesDialog)
++        return;
++
++    if (save) {
++        let state = GLib.Variant.new('(uuuu)', updatesDialog.getState());
++        global.set_runtime_state(Me.uuid, state);
++    }
++    updatesDialog.destroy();
++}
++
++function restoreExistingState() {
++    let state = global.get_runtime_state('(uuuu)', Me.uuid);
++    if (state === null)
++        return false;
++
++    global.set_runtime_state(Me.uuid, null);
++    showDialog();
++    updatesDialog.setState(state.deep_unpack());
++    return true;
++}
++
++function syncState() {
++    if (!pkOfflineProxy || !loginManagerProxy)
++        return;
++
++    if (restoreExistingState())
++        return;
++
++    if (!updatesCheckInProgress &&
++        securityUpdates.length > 0 &&
++        pkOfflineProxy.UpdatePrepared)
++        showDialog();
++    else
++        cancelDialog();
++}
++
++function doPkTransaction(callback) {
++    if (!pkProxy)
++        return;
++
++    pkProxy.CreateTransactionRemote(function(result, error) {
++        if (error) {
++            log('Error creating PackageKit transaction: %s'.format(error.message));
++            checkUpdatesDone();
++            return;
++        }
++
++        new PkTransactionProxy(Gio.DBus.system,
++                               'org.freedesktop.PackageKit',
++                               String(result),
++                               function(proxy, error) {
++                                   if (!error) {
++                                       proxy.SetHintsRemote(
++                                           ['background=true', 'interactive=false'],
++                                           function(result, error) {
++                                               if (error) {
++                                                   log('Error connecting to PackageKit: %s'.format(error.message));
++                                                   checkUpdatesDone();
++                                                   return;
++                                               }
++                                               callback(proxy);
++                                           });
++                                   } else {
++                                       log('Error connecting to PackageKit: %s'.format(error.message));
++                                   }
++                               });
++    });
++}
++
++function pkUpdatePackages(proxy) {
++    proxy.connectSignal('Finished', function(p, e, params) {
++        let [exit, runtime] = params;
++
++        if (exit == PkgKit.ExitEnum.CANCELLED_PRIORITY) {
++            // try again
++            checkUpdates();
++        } else if (exit != PkgKit.ExitEnum.SUCCESS) {
++            log('UpdatePackages failed: %s'.format(PkgKit.ExitEnum.to_string(exit)));
++        }
++
++        checkUpdatesDone();
++    });
++    proxy.UpdatePackagesRemote(1 << PkgKit.TransactionFlagEnum.ONLY_DOWNLOAD, securityUpdates);
++}
++
++function pkGetUpdates(proxy) {
++    proxy.connectSignal('Package', function(p, e, params) {
++        let [info, packageId, summary] = params;
++
++        if (info == PkgKit.InfoEnum.SECURITY)
++            securityUpdates.push(packageId);
++    });
++    proxy.connectSignal('Finished', function(p, e, params) {
++        let [exit, runtime] = params;
++
++        if (exit == PkgKit.ExitEnum.SUCCESS) {
++            if (securityUpdates.length > 0) {
++                doPkTransaction(pkUpdatePackages);
++                return;
++            }
++        } else if (exit == PkgKit.ExitEnum.CANCELLED_PRIORITY) {
++            // try again
++            checkUpdates();
++        } else {
++            log('GetUpdates failed: %s'.format(PkgKit.ExitEnum.to_string(exit)));
++        }
++
++        checkUpdatesDone();
++    });
++    proxy.GetUpdatesRemote(0);
++}
++
++function checkUpdatesDone() {
++    updatesCheckInProgress = false;
++    if (updatesCheckRequested) {
++        updatesCheckRequested = false;
++        checkUpdates();
++    } else {
++        syncState();
++    }
++}
++
++function checkUpdates() {
++    if (updatesCheckInProgress) {
++        updatesCheckRequested = true;
++        return;
++    }
++    updatesCheckInProgress = true;
++    securityUpdates = [];
++    doPkTransaction(pkGetUpdates);
++}
++
++function initSystemProxies() {
++    new PkProxy(Gio.DBus.system,
++                'org.freedesktop.PackageKit',
++                '/org/freedesktop/PackageKit',
++                function(proxy, error) {
++                    if (!error) {
++                        pkProxy = proxy;
++                        let id = pkProxy.connectSignal('UpdatesChanged', checkUpdates);
++                        pkProxy._signalId = id;
++                        checkUpdates();
++                    } else {
++                        log('Error connecting to PackageKit: %s'.format(error.message));
++                    }
++                },
++                cancellable);
++    new PkOfflineProxy(Gio.DBus.system,
++                       'org.freedesktop.PackageKit',
++                       '/org/freedesktop/PackageKit',
++                       function(proxy, error) {
++                           if (!error) {
++                               pkOfflineProxy = proxy;
++                               let id = pkOfflineProxy.connect('g-properties-changed', syncState);
++                               pkOfflineProxy._signalId = id;
++                               syncState();
++                           } else {
++                               log('Error connecting to PackageKit: %s'.format(error.message));
++                           }
++                       },
++                       cancellable);
++    new LoginManagerProxy(Gio.DBus.system,
++                          'org.freedesktop.login1',
++                          '/org/freedesktop/login1',
++                          function(proxy, error) {
++                              if (!error) {
++                                  proxy.CanRebootRemote(cancellable, function(result, error) {
++                                      if (!error && result == 'yes') {
++                                          loginManagerProxy = proxy;
++                                          syncState();
++                                      } else {
++                                          log('Reboot is not available');
++                                      }
++                                  });
++                              } else {
++                                  log('Error connecting to Login manager: %s'.format(error.message));
++                              }
++                          },
++                          cancellable);
++}
++
++function init(metadata) {
++}
++
++function enable() {
++    cancellable = new Gio.Cancellable();
++    extensionSettings = Convenience.getSettings();
++    Polkit.Permission.new("org.freedesktop.packagekit.trigger-offline-update",
++                          null, cancellable, function(p, result) {
++                              try {
++                                  let permission = Polkit.Permission.new_finish(result);
++                                  if (permission && permission.allowed)
++                                      initSystemProxies();
++                                  else
++                                      throw(new Error('not allowed'));
++                              } catch(e) {
++                                  log('No permission to trigger offline updates: %s'.format(e.toString()));
++                              }
++                          });
++}
++
++function disable() {
++    cancelDialog(true);
++    cancellable.cancel();
++    cancellable = null;
++    extensionSettings = null;
++    updatesDialog = null;
++    loginManagerProxy = null;
++    if (pkOfflineProxy) {
++        pkOfflineProxy.disconnect(pkOfflineProxy._signalId);
++        pkOfflineProxy = null;
++    }
++    if (pkProxy) {
++        pkProxy.disconnectSignal(pkProxy._signalId);
++        pkProxy = null;
++    }
++}
+diff --git a/extensions/updates-dialog/metadata.json.in b/extensions/updates-dialog/metadata.json.in
+new file mode 100644
+index 0000000..9946abb
+--- /dev/null
++++ b/extensions/updates-dialog/metadata.json.in
+@@ -0,0 +1,10 @@
++{
++"extension-id": "@extension_id@",
++"uuid": "@uuid@",
++"settings-schema": "@gschemaname@",
++"gettext-domain": "@gettext_domain@",
++"name": "Updates Dialog",
++"description": "Shows a modal dialog when there are software updates.",
++"shell-version": [ "@shell_current@" ],
++"url": "http://rtcm.fedorapeople.org/updates-dialog"
++}
+diff --git a/extensions/updates-dialog/org.gnome.shell.extensions.updates-dialog.gschema.xml.in b/extensions/updates-dialog/org.gnome.shell.extensions.updates-dialog.gschema.xml.in
+new file mode 100644
+index 0000000..a4a7f8b
+--- /dev/null
++++ b/extensions/updates-dialog/org.gnome.shell.extensions.updates-dialog.gschema.xml.in
+@@ -0,0 +1,30 @@
++<?xml version="1.0" encoding="UTF-8"?>
++<schemalist>
++  <schema path="/org/gnome/shell/extensions/updates-dialog/"
++          id="org.gnome.shell.extensions.updates-dialog">
++    <key name="grace-period" type="u">
++      <default>300</default>
++      <summary>Grace period in minutes</summary>
++      <description>
++        When the grace period is over, the computer will automatically
++        reboot and install security updates.
++      </description>
++    </key>
++    <key name="last-warning-period" type="u">
++      <default>10</default>
++      <summary>Last warning dialog period</summary>
++      <description>
++        A last warning dialog is displayed this many minutes before
++        the automatic reboot.
++      </description>
++    </key>
++    <key name="last-warnings" type="u">
++      <default>1</default>
++      <summary>Number of last warning dialogs</summary>
++      <description>
++        How many warning dialogs are displayed. Each is displayed at
++        'last-warning-period' minute intervals.
++      </description>
++    </key>
++  </schema>
++</schemalist>
+diff --git a/extensions/updates-dialog/stylesheet.css b/extensions/updates-dialog/stylesheet.css
+new file mode 100644
+index 0000000..25134b6
+--- /dev/null
++++ b/extensions/updates-dialog/stylesheet.css
+@@ -0,0 +1 @@
++/* This extensions requires no special styling */
+diff --git a/po/POTFILES.in b/po/POTFILES.in
+index 89bd3ee..b229b6a 100644
+--- a/po/POTFILES.in
++++ b/po/POTFILES.in
+@@ -16,6 +16,8 @@ extensions/native-window-placement/org.gnome.shell.extensions.native-window-plac
+ extensions/places-menu/extension.js
+ extensions/places-menu/placeDisplay.js
+ extensions/systemMonitor/extension.js
++extensions/updates-dialog/extension.js
++extensions/updates-dialog/org.gnome.shell.extensions.updates-dialog.gschema.xml.in
+ extensions/user-theme/extension.js
+ extensions/user-theme/org.gnome.shell.extensions.user-theme.gschema.xml.in
+ extensions/window-list/extension.js
+-- 
+2.7.2
 

@@ -683,7 +683,7 @@ index d537f7c..897f448 100644
 2.5.0
 
 
-From e8853c4a5e35a0e78d29fe3a861891533e8ac723 Mon Sep 17 00:00:00 2001
+From 5669e5b591dc9b8f11f48d9d70fe87f0c1fcb0ae Mon Sep 17 00:00:00 2001
 From: Sylvain Pasche <sylvain.pasche@gmail.com>
 Date: Sun, 16 Nov 2014 16:03:39 +0100
 Subject: [PATCH 4/5] window-list: Option to show the window list on all
@@ -698,13 +698,13 @@ their own monitor only.
 
 https://bugzilla.gnome.org/show_bug.cgi?id=737486
 ---
- extensions/window-list/extension.js                | 170 ++++++++++++++++-----
+ extensions/window-list/extension.js                | 183 ++++++++++++++++-----
  ...ome.shell.extensions.window-list.gschema.xml.in |   8 +
  extensions/window-list/prefs.js                    |  20 ++-
- 3 files changed, 157 insertions(+), 41 deletions(-)
+ 3 files changed, 162 insertions(+), 49 deletions(-)
 
 diff --git a/extensions/window-list/extension.js b/extensions/window-list/extension.js
-index 897f448..4f92c3c 100644
+index 897f448..2de46c8 100644
 --- a/extensions/window-list/extension.js
 +++ b/extensions/window-list/extension.js
 @@ -53,7 +53,7 @@ function _onMenuStateChanged(menu, isOpen) {
@@ -901,10 +901,15 @@ index 897f448..4f92c3c 100644
          if (this._isOnBottomMonitor) {
              let actor = this.actor;
              this._bottomHoverChangedId =
-@@ -943,6 +997,12 @@ const WindowList = new Lang.Class({
+@@ -943,6 +997,17 @@ const WindowList = new Lang.Class({
          children[active].activate();
      },
  
++    _updatePosition: function() {
++        this.actor.set_position(this._monitor.x,
++                                this._monitor.y + this._monitor.height - this.actor.height);
++    },
++
 +    _updateWorkspaceIndicatorVisibility: function() {
 +        this._workspaceIndicator.actor.visible =
 +            this._monitor == Main.layoutManager.primaryMonitor ||
@@ -914,7 +919,7 @@ index 897f448..4f92c3c 100644
      _getPreferredUngroupedWindowListWidth: function() {
          if (this._windowList.get_n_children() == 0)
              return this._windowList.get_preferred_width(-1)[1];
-@@ -952,13 +1012,21 @@ const WindowList = new Lang.Class({
+@@ -952,13 +1017,21 @@ const WindowList = new Lang.Class({
          let spacing = this._windowList.layout_manager.spacing;
  
          let workspace = global.screen.get_active_workspace();
@@ -938,7 +943,22 @@ index 897f448..4f92c3c 100644
          return this.actor.width - indicatorsBox.get_preferred_width(-1)[1];
      },
  
-@@ -1046,7 +1114,7 @@ const WindowList = new Lang.Class({
+@@ -1009,14 +1082,6 @@ const WindowList = new Lang.Class({
+         }
+     },
+ 
+-    _updatePosition: function() {
+-        let monitor = Main.layoutManager.primaryMonitor;
+-        if (!monitor)
+-            return;
+-        this.actor.width = monitor.width;
+-        this.actor.set_position(monitor.x, monitor.y + monitor.height - this.actor.height);
+-    },
+-
+     _updateKeyboardAnchor: function() {
+         if (!Main.keyboard.actor)
+             return;
+@@ -1046,7 +1111,7 @@ const WindowList = new Lang.Class({
      },
  
      _addApp: function(app) {
@@ -947,7 +967,7 @@ index 897f448..4f92c3c 100644
          this._windowList.layout_manager.pack(button.actor,
                                               true, true, true,
                                               Clutter.BoxAlignment.START,
-@@ -1079,7 +1147,7 @@ const WindowList = new Lang.Class({
+@@ -1079,7 +1144,7 @@ const WindowList = new Lang.Class({
                  return;
          }
  
@@ -956,7 +976,7 @@ index 897f448..4f92c3c 100644
          this._windowList.layout_manager.pack(button.actor,
                                               true, true, true,
                                               Clutter.BoxAlignment.START,
-@@ -1188,6 +1256,8 @@ const WindowList = new Lang.Class({
+@@ -1188,6 +1253,8 @@ const WindowList = new Lang.Class({
      },
  
      _onDestroy: function() {
@@ -965,7 +985,7 @@ index 897f448..4f92c3c 100644
          this._workspaceIndicator.destroy();
  
          Main.ctrlAltTabManager.removeGroup(this.actor);
-@@ -1195,9 +1265,6 @@ const WindowList = new Lang.Class({
+@@ -1195,9 +1262,6 @@ const WindowList = new Lang.Class({
          this._appSystem.disconnect(this._appStateChangedId);
          this._appStateChangedId = 0;
  
@@ -975,7 +995,7 @@ index 897f448..4f92c3c 100644
          Main.layoutManager.disconnect(this._keyboardVisiblechangedId);
          this._keyboardVisiblechangedId = 0;
  
-@@ -1244,34 +1311,69 @@ const Extension = new Lang.Class({
+@@ -1244,34 +1308,69 @@ const Extension = new Lang.Class({
      Name: 'Extension',
  
      _init: function() {
@@ -1131,7 +1151,7 @@ index 3db09c3..dc20065 100644
 2.5.0
 
 
-From 85dc86579e17f290a2ceaea2b00db54094d96543 Mon Sep 17 00:00:00 2001
+From 2761b1344c771673634e929a866cacdb01ab4caa Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Florian=20M=C3=BCllner?= <fmuellner@gnome.org>
 Date: Fri, 19 Dec 2014 14:58:52 +0100
 Subject: [PATCH 5/5] window-list: Do not hardcode overrides schema
@@ -1146,7 +1166,7 @@ https://bugzilla.gnome.org/show_bug.cgi?id=737486
  1 file changed, 8 insertions(+), 1 deletion(-)
 
 diff --git a/extensions/window-list/extension.js b/extensions/window-list/extension.js
-index 4f92c3c..64f3c72 100644
+index 2de46c8..128af39 100644
 --- a/extensions/window-list/extension.js
 +++ b/extensions/window-list/extension.js
 @@ -860,7 +860,7 @@ const WindowList = new Lang.Class({
