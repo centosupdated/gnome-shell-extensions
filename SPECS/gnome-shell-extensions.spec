@@ -5,18 +5,18 @@
 %global pkg_prefix gnome-shell-extension
 
 Name:           gnome-shell-extensions
-Version:        3.14.4
-Release:        21%{?dist}
+Version:        3.22.2
+Release:        10%{?dist}
 Summary:        Modify and extend GNOME Shell functionality and behavior
 
 Group:          User Interface/Desktops
 # The entire source code is GPLv2+ except lib/convenience.js which is BSD
 License:        GPLv2+ and BSD
-URL:            http://live.gnome.org/GnomeShell/Extensions
+URL:            http://wiki.gnome.org/Projects/GnomeShell/Extensions
 Source0:        http://ftp.gnome.org/pub/GNOME/sources/%{name}/%{major_version}/%{name}-%{version}.tar.xz
-BuildRequires:  desktop-file-utils
 # BuildRequires:  gnome-common
-BuildRequires:  intltool
+BuildRequires:  autoconf automake
+BuildRequires:  gettext >= 0.19.6
 BuildRequires:  pkgconfig(gnome-desktop-3.0)
 BuildRequires:  pkgconfig(libgtop-2.0)
 Requires:       gnome-shell >= %{min_gs_version}
@@ -24,19 +24,12 @@ BuildArch:      noarch
 
 Patch1: 0001-classic-shade-panel-in-overview.patch
 Patch2: 0001-apps-menu-add-logo-icon-to-Applications-menu.patch
-Patch3: 0001-Use-a-proper-arrows-instead-of-UTF8.patch
-Patch4: add-extra-extensions.patch
-Patch5: 0001-apps-menu-Fix-call-to-open_new_window.patch
-Patch6: scale-window-list-with-text.patch
-Patch7: support-headless-mode.patch
-Patch8: 0001-window-list-Don-t-consider-skip-taskbar-windows-for-.patch
-Patch9: 0001-workspace-indicator-Use-consistent-workspace-numberi.patch
-Patch10: fix-apps-menu-panel-shortcut.patch
-Patch11: multi-monitor-window-list.patch
-Patch12: 0001-apps-menu-Explicitly-set-label_actor.patch
-Patch13: 0001-alternateTab-Adjust-to-gnome-shell-changes.patch
-Patch14: gnome-shell-extension-translations.patch
-Patch15: 0001-apps-menu-Handle-.desktop-files-from-non-standard-di.patch
+Patch3: add-extra-extensions.patch
+Patch4: 0001-apps-menu-Explicitly-set-label_actor.patch
+Patch5: 0001-window-list-Hide-workspace-indicator-when-there-s-1-.patch
+Patch6: apps-menu-desktop-dnd.patch
+Patch7: resurrect-system-monitor.patch
+Patch8: 0001-loginDialog-make-info-messages-themed.patch
 
 %description
 GNOME Shell Extensions is a collection of extensions providing additional and
@@ -76,8 +69,9 @@ Obsoletes:       %{pkg_prefix}-static-workspaces < 3.9.3-1
 
 %description -n %{pkg_prefix}-common
 GNOME Shell Extensions is a collection of extensions providing additional and
-optional functionality to GNOME Shell. Common files and directories needed by
-extensions are provided here.
+optional functionality to GNOME Shell.
+
+This package provides common data files shared by various extensions.
 
 
 %package -n gnome-classic-session
@@ -224,7 +218,8 @@ Requires:       %{pkg_prefix}-common = %{version}-%{release}
 Requires:       libgtop2
 
 %description -n %{pkg_prefix}-systemMonitor
-This GNOME Shell extension is a message tray indicator for CPU and memory usage.
+This GNOME Shell extension is a message tray indicator for CPU and memory usage
+
 
 
 %package -n %{pkg_prefix}-top-icons
@@ -293,19 +288,12 @@ workspaces.
 
 %patch1 -p1 -b .shade-panel-in-overview
 %patch2 -p1 -b .brand-applications-menu
-%patch3 -p1 -b .fix-menu-arrows
-%patch4 -p1 -b .add-extra-extensions
-%patch5 -p1 -b .fix-open-new-window
-%patch6 -p1 -b .scale-window-list
-%patch7 -p1 -b .support-headless-mode
-%patch8 -p1 -b .fix-window-list-sorting
-%patch9 -p1 -b .use-consistent-workspace-numbering
-%patch10 -p1 -b .fix-apps-menu-panel-shortcut
-%patch11 -p1 -b .multi-monitor-window-list
-%patch12 -p1 -b .fix-menu-category-accessibility
-%patch13 -p1 -b .adjust-to-switcher-changes
-%patch14 -p1 -b .update-translations
-%patch15 -p1 -b .fix-menu-entries-from-non-standard-locations
+%patch3 -p1 -b .add-extra-extensions
+%patch4 -p1 -b .fix-menu-category-accessibility
+%patch5 -p1 -b .hide-indicator-in-single-workspace-case
+%patch6 -p1 -b .apps-menu-desktop-dnd
+%patch7 -p1 -b .apps-menu-desktop-dnd
+%patch8 -p1 -b .fix-pam-info-messages
 
 
 %build
@@ -326,20 +314,15 @@ rm $RPM_BUILD_ROOT%{_datadir}/glib-2.0/schemas/org.gnome.shell.extensions.exampl
 %find_lang %{name}
 
 
-%check
-desktop-file-validate $RPM_BUILD_ROOT%{_datadir}/applications/gnome-shell-classic.desktop
-
-
 %files -n %{pkg_prefix}-common -f %{name}.lang
 %doc COPYING NEWS README
-%dir %{_datadir}/gnome-shell/extensions/
 
 
 %files -n gnome-classic-session
-%{_datadir}/applications/gnome-shell-classic.desktop
 %{_datadir}/gnome-session/sessions/gnome-classic.session
 %{_datadir}/gnome-shell/modes/classic.json
 %{_datadir}/gnome-shell/theme/*.svg
+%{_datadir}/gnome-shell/theme/gnome-classic-high-contrast.css
 %{_datadir}/gnome-shell/theme/gnome-classic.css
 %{_datadir}/xsessions/gnome-classic.desktop
 %{_datadir}/glib-2.0/schemas/org.gnome.shell.extensions.classic-overrides.gschema.xml
@@ -451,6 +434,15 @@ fi
 /usr/bin/glib-compile-schemas %{_datadir}/glib-2.0/schemas/ &>/dev/null || :
 
 
+%postun -n %{pkg_prefix}-screenshot-window-sizer
+if [ $1 -eq 0 ]; then
+  /usr/bin/glib-compile-schemas %{_datadir}/glib-2.0/schemas/ &>/dev/null || :
+fi
+
+%posttrans -n %{pkg_prefix}-screenshot-window-sizer
+/usr/bin/glib-compile-schemas %{_datadir}/glib-2.0/schemas/ &>/dev/null || :
+
+
 %postun -n %{pkg_prefix}-updates-dialog
 if [ $1 -eq 0 ]; then
   /usr/bin/glib-compile-schemas %{_datadir}/glib-2.0/schemas/ &>/dev/null || :
@@ -477,7 +469,48 @@ fi
 %posttrans -n %{pkg_prefix}-window-list
 /usr/bin/glib-compile-schemas %{_datadir}/glib-2.0/schemas/ &>/dev/null || :
 
+
 %changelog
+* Mon Jun 26 2017 Ray Strode <rstrode@redhat.com> - 3.22.2-10
+- Fix pam info messages at the unlock screen
+  Related: #1449359
+
+* Sat Jun 24 2017 Florian Müllner <fmuellner@redhat.com> - 3.22.3-9
+- Update dash-to-dock to latest upstream
+- Resolves: #1464614
+
+* Wed May 17 2017 Florian Müllner <fmuellner@redhat.com> - 3.22.3-8
+- Resurrect system monitor extension
+- Resolves: #1452319
+
+* Fri Apr 28 2017 Florian Müllner <fmuellner@redhat.com> - 3.22.3-7
+- Include DND improvements from upstream
+- Resolves: #1236601
+
+* Wed Apr 05 2017 Florian Müllner <fmuellner@redhat.com> - 3.22.2-6
+- Update last patch to not rely on newer JS API
+- Resolves: #1236601
+
+* Tue Mar 21 2017 Florian Müllner <fmuellner@redhat.com> - 3.22.2-5
+- Allow creating desktop launchers via DND from apps menu
+- Resolves: #1236601
+
+* Tue Mar 14 2017 Florian Müllner <fmuellner@redhat.com> - 3.22.2-4
+- Fix downstream branding
+- Resolves: #1386960
+
+* Tue Mar 14 2017 Florian Müllner <fmuellner@redhat.com> - 3.22.2-3
+- Hide workspace indicator in window list if there's just 1 workspace
+- Resolves: #1414817
+
+* Tue Mar 14 2017 Florian Müllner <fmuellner@redhat.com> - 3.22.2-2
+- Re-add downstream patches
+- Resolves: #1386960
+
+* Wed Nov 16 2016 Kalev Lember <klember@redhat.com> - 3.22.2-1
+- Update to 3.22.2
+- Resolves: #1386960
+
 * Wed Sep 07 2016 Florian Müllner <fmuellner@redhat.com> - 3.14.4-21
 - Improve menu category accessibility further
   Related: rhbz#1263128

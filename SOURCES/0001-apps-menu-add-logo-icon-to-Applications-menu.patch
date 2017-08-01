@@ -1,15 +1,30 @@
-From 6d8c4482fe9f423dceb9671958ed388778ff62a8 Mon Sep 17 00:00:00 2001
+From f1a607062817a981099349139055618542ea1f05 Mon Sep 17 00:00:00 2001
 From: Ray Strode <rstrode@redhat.com>
 Date: Tue, 21 Jan 2014 16:48:17 -0500
 Subject: [PATCH] apps-menu: add logo icon to Applications menu
 
 Brand requested it.
 ---
+ data/gnome-classic.css            | 3 +++
  extensions/apps-menu/extension.js | 6 ++++++
- 1 file changed, 6 insertions(+)
+ 2 files changed, 9 insertions(+)
 
+diff --git a/data/gnome-classic.css b/data/gnome-classic.css
+index 29a4132..f1a004d 100644
+--- a/data/gnome-classic.css
++++ b/data/gnome-classic.css
+@@ -686,6 +686,9 @@ StScrollBar {
+       -st-icon-style: symbolic;
+       margin-left: 4px;
+       margin-right: 4px; }
++    #panel .panel-button .panel-logo-icon {
++      padding-right: .4em;
++      icon-size: 1em; }
+     #panel .panel-button:hover {
+       color: #454f52; }
+     #panel .panel-button:active, #panel .panel-button:overview, #panel .panel-button:focus, #panel .panel-button:checked {
 diff --git a/extensions/apps-menu/extension.js b/extensions/apps-menu/extension.js
-index f8438fd..2d198c1 100644
+index 4792854..8e7afef 100644
 --- a/extensions/apps-menu/extension.js
 +++ b/extensions/apps-menu/extension.js
 @@ -1,6 +1,7 @@
@@ -20,7 +35,7 @@ index f8438fd..2d198c1 100644
  const GMenu = imports.gi.GMenu;
  const Lang = imports.lang;
  const Shell = imports.gi.Shell;
-@@ -280,6 +281,11 @@ const ApplicationsButton = new Lang.Class({
+@@ -263,6 +264,11 @@ const ApplicationsButton = new Lang.Class({
  
          let hbox = new St.BoxLayout({ style_class: 'panel-status-menu-box' });
  
@@ -33,5 +48,5 @@ index f8438fd..2d198c1 100644
                                       y_expand: true,
                                       y_align: Clutter.ActorAlign.CENTER });
 -- 
-2.3.3
+2.12.0
 

@@ -1,4 +1,4 @@
-From 211feb53560ddae28d4f1b782fb97566e38d9d6e Mon Sep 17 00:00:00 2001
+From 674ad0b6469e6797c83fd5932a670b76def884d5 Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Florian=20M=C3=BCllner?= <fmuellner@gnome.org>
 Date: Thu, 17 Mar 2016 17:15:38 +0100
 Subject: [PATCH] apps-menu: Explicitly set label_actor
@@ -10,10 +10,10 @@ so set the label_actor explicitly as workaround.
  1 file changed, 6 insertions(+), 2 deletions(-)
 
 diff --git a/extensions/apps-menu/extension.js b/extensions/apps-menu/extension.js
-index 719f298..1f68ea4 100644
+index 8e7afef..c840a06 100644
 --- a/extensions/apps-menu/extension.js
 +++ b/extensions/apps-menu/extension.js
-@@ -37,7 +37,9 @@ const ActivitiesMenuItem = new Lang.Class({
+@@ -36,7 +36,9 @@ const ActivitiesMenuItem = new Lang.Class({
      _init: function(button) {
  	this.parent();
          this._button = button;
@@ -24,7 +24,7 @@ index 719f298..1f68ea4 100644
      },
  
      activate: function(event) {
-@@ -114,7 +116,9 @@ const CategoryMenuItem = new Lang.Class({
+@@ -109,7 +111,9 @@ const CategoryMenuItem = new Lang.Class({
          else
              name = _("Favorites");
  
@@ -36,5 +36,5 @@ index 719f298..1f68ea4 100644
      },
  
 -- 
-2.9.3
+2.12.0
 
