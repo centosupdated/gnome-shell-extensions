@@ -1,4 +1,4 @@
-From c391bd5c645398f2978a9dc2755fd076a97ea340 Mon Sep 17 00:00:00 2001
+From c948a42b9b5aad6f26a8b8cb61743eedabf3d83f Mon Sep 17 00:00:00 2001
 From: Jakub Steiner <jimmac@gmail.com>
 Date: Tue, 14 Jan 2014 17:00:23 +0100
 Subject: [PATCH] classic: shade panel in overview
@@ -11,10 +11,10 @@ Subject: [PATCH] classic: shade panel in overview
  1 file changed, 3 insertions(+), 5 deletions(-)
 
 diff --git a/data/gnome-classic.css b/data/gnome-classic.css
-index ee4ec52..29a4132 100644
+index 086fa12..961782f 100644
 --- a/data/gnome-classic.css
 +++ b/data/gnome-classic.css
-@@ -1865,12 +1865,10 @@ StScrollBar {
+@@ -1891,12 +1891,10 @@ StScrollBar {
    border-bottom: 1px solid #666;
    app-icon-bottom-clip: 0px; }
    #panel:overview {
@@ -31,5 +31,5 @@ index ee4ec52..29a4132 100644
      -natural-hpadding: 8px;
      -minimum-hpadding: 4px;
 -- 
-2.12.0
+2.14.2
 

@@ -5,8 +5,8 @@
 %global pkg_prefix gnome-shell-extension
 
 Name:           gnome-shell-extensions
-Version:        3.22.2
-Release:        10%{?dist}
+Version:        3.26.2
+Release:        3%{?dist}
 Summary:        Modify and extend GNOME Shell functionality and behavior
 
 Group:          User Interface/Desktops
@@ -17,19 +17,23 @@ Source0:        http://ftp.gnome.org/pub/GNOME/sources/%{name}/%{major_version}/
 # BuildRequires:  gnome-common
 BuildRequires:  autoconf automake
 BuildRequires:  gettext >= 0.19.6
+BuildRequires:  git
 BuildRequires:  pkgconfig(gnome-desktop-3.0)
 BuildRequires:  pkgconfig(libgtop-2.0)
 Requires:       gnome-shell >= %{min_gs_version}
 BuildArch:      noarch
 
-Patch1: 0001-classic-shade-panel-in-overview.patch
-Patch2: 0001-apps-menu-add-logo-icon-to-Applications-menu.patch
-Patch3: add-extra-extensions.patch
-Patch4: 0001-apps-menu-Explicitly-set-label_actor.patch
-Patch5: 0001-window-list-Hide-workspace-indicator-when-there-s-1-.patch
-Patch6: apps-menu-desktop-dnd.patch
-Patch7: resurrect-system-monitor.patch
-Patch8: 0001-loginDialog-make-info-messages-themed.patch
+Patch1: 0001-Update-style.patch
+Patch2: 0001-classic-shade-panel-in-overview.patch
+Patch3: 0001-apps-menu-add-logo-icon-to-Applications-menu.patch
+Patch4: add-extra-extensions.patch
+Patch5: 0001-apps-menu-Explicitly-set-label_actor.patch
+Patch6: resurrect-system-monitor.patch
+Patch7: 0001-loginDialog-make-info-messages-themed.patch
+Patch8: apps-menu-follow-sort-order.patch
+Patch9: apps-menu-support-separators.patch
+Patch10: classic-style-fixes.patch
+Patch11: 0001-Include-top-icons-in-classic-session.patch
 
 %description
 GNOME Shell Extensions is a collection of extensions providing additional and
@@ -82,6 +86,7 @@ Requires:       %{pkg_prefix}-alternate-tab = %{version}-%{release}
 Requires:       %{pkg_prefix}-apps-menu = %{version}-%{release}
 Requires:       %{pkg_prefix}-launch-new-instance = %{version}-%{release}
 Requires:       %{pkg_prefix}-places-menu = %{version}-%{release}
+Requires:       %{pkg_prefix}-top-icons = %{version}-%{release}
 Requires:       %{pkg_prefix}-window-list = %{version}-%{release}
 Requires:       nautilus
 # Obsolete fallback mode components
@@ -174,6 +179,16 @@ Requires:       %{pkg_prefix}-common = %{version}-%{release}
 %description  -n %{pkg_prefix}-native-window-placement
 This GNOME Shell extension provides additional configurability for the window
 layout in the overview, including a mechanism similar to KDE4.
+
+
+%package -n %{pkg_prefix}-no-hot-corner
+Summary:        Disable the hot corner in GNOME Shell
+Group:          User Interface/Desktops
+License:        GPLv2+
+Requires:       %{pkg_prefix}-common = %{version}-%{release}
+
+%description  -n %{pkg_prefix}-no-hot-corner
+This GNOME Shell extension disables the hot corner in the top bar.
 
 
 %package -n %{pkg_prefix}-panel-favorites
@@ -284,16 +299,7 @@ workspaces.
 
 
 %prep
-%setup -q
-
-%patch1 -p1 -b .shade-panel-in-overview
-%patch2 -p1 -b .brand-applications-menu
-%patch3 -p1 -b .add-extra-extensions
-%patch4 -p1 -b .fix-menu-category-accessibility
-%patch5 -p1 -b .hide-indicator-in-single-workspace-case
-%patch6 -p1 -b .apps-menu-desktop-dnd
-%patch7 -p1 -b .apps-menu-desktop-dnd
-%patch8 -p1 -b .fix-pam-info-messages
+%autosetup -S git
 
 
 %build
@@ -354,6 +360,9 @@ rm $RPM_BUILD_ROOT%{_datadir}/glib-2.0/schemas/org.gnome.shell.extensions.exampl
 %files -n %{pkg_prefix}-native-window-placement
 %{_datadir}/glib-2.0/schemas/org.gnome.shell.extensions.native-window-placement.gschema.xml
 %{_datadir}/gnome-shell/extensions/native-window-placement*/
+
+%files -n %{pkg_prefix}-no-hot-corner
+%{_datadir}/gnome-shell/extensions/no-hot-corner*/
 
 %files -n %{pkg_prefix}-panel-favorites
 %{_datadir}/gnome-shell/extensions/panel-favorites*/
@@ -471,6 +480,32 @@ fi
 
 
 %changelog
+* Fri Feb 23 2018 Florian MÃ¼llner <fmuellner@redhat.com> - 3.26.2-3
+- Enable top-icons extension in classic mode
+  Resolves: #1548446
+
+* Wed Feb 07 2018 Florian Müllner <fmuellner@redhat.com> - 3.26.2-2
+- Fix notification legibility in classic mode
+  Resolves: #1507457
+- Fix stray icon shadows in classic mode
+  Resolves: #1530654
+
+* Fri Nov 03 2017 Kalev Lember <klember@redhat.com> - 3.26.2-1
+- Update to 3.26.2
+- Related: #1505743
+
+* Tue Oct 17 2017 Florian Müllner <fmuellner@redhat.com> - 3.26.1-1
+- apps-menu: Support separators
+  Resolves: #1435074
+
+* Tue Oct 17 2017 Florian Müllner <fmuellner@redhat.com> - 3.26.1-1
+- apps-menu: Follow sort order
+  Resolves: #1435073
+
+* Fri Oct 06 2017 Florian Müllner <fmuellner@redhat.com> - 3.26.1-1
+- Update to 3.26.1
+  Related: #1481381
+
 * Mon Jun 26 2017 Ray Strode <rstrode@redhat.com> - 3.22.2-10
 - Fix pam info messages at the unlock screen
   Related: #1449359

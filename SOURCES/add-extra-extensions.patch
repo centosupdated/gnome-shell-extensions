@@ -1,22 +1,22 @@
-From 2c81d3faaff49f5e4595869cffeccfaa3d5eb980 Mon Sep 17 00:00:00 2001
+From 8cf377db7c25c6908803bdf118e8a4c419479b7b Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Florian=20M=C3=BCllner?= <fmuellner@gnome.org>
 Date: Wed, 20 May 2015 17:44:50 +0200
-Subject: [PATCH 1/4] Add top-icons extension
+Subject: [PATCH 1/5] Add top-icons extension
 
 ---
  configure.ac                          |   5 +-
  extensions/top-icons/Makefile.am      |   3 +
- extensions/top-icons/extension.js     | 192 ++++++++++++++++++++++++++++++++++
+ extensions/top-icons/extension.js     | 225 ++++++++++++++++++++++++++++++++++
  extensions/top-icons/metadata.json.in |  10 ++
  extensions/top-icons/stylesheet.css   |   1 +
- 5 files changed, 209 insertions(+), 2 deletions(-)
+ 5 files changed, 242 insertions(+), 2 deletions(-)
  create mode 100644 extensions/top-icons/Makefile.am
  create mode 100644 extensions/top-icons/extension.js
  create mode 100644 extensions/top-icons/metadata.json.in
  create mode 100644 extensions/top-icons/stylesheet.css
 
 diff --git a/configure.ac b/configure.ac
-index c5a8c45..3b7aca9 100644
+index 93776e5..8880911 100644
 --- a/configure.ac
 +++ b/configure.ac
 @@ -31,7 +31,7 @@ AC_SUBST([SHELL_VERSION])
@@ -56,10 +56,10 @@ index 0000000..4650164
 +include ../../extension.mk
 diff --git a/extensions/top-icons/extension.js b/extensions/top-icons/extension.js
 new file mode 100644
-index 0000000..97f8c78
+index 0000000..953ea28
 --- /dev/null
 +++ b/extensions/top-icons/extension.js
-@@ -0,0 +1,192 @@
+@@ -0,0 +1,225 @@
 +// -*- mode: js; js-indent-level: 4; indent-tabs-mode: nil -*-
 +
 +const Clutter = imports.gi.Clutter;
@@ -73,30 +73,45 @@ index 0000000..97f8c78
 +const Meta = imports.gi.Meta;
 +const Mainloop = imports.mainloop;
 +const NotificationDaemon = imports.ui.notificationDaemon;
++const System = imports.system;
 +
 +let trayAddedId = 0;
 +let trayRemovedId = 0;
 +let getSource = null;
 +let icons = [];
-+let notificationDaemon;
++let notificationDaemon = null;
++let sysTray = null;
++
++const PANEL_ICON_SIZE = 24;
 +
 +function init() {
 +    if (Main.legacyTray) {
 +        notificationDaemon = Main.legacyTray;
 +        NotificationDaemon.STANDARD_TRAY_ICON_IMPLEMENTATIONS = imports.ui.legacyTray.STANDARD_TRAY_ICON_IMPLEMENTATIONS;
 +    }
-+    else if (Main.notificationDaemon._fdoNotificationDaemon) {
++    else if (Main.notificationDaemon._fdoNotificationDaemon &&
++             Main.notificationDaemon._fdoNotificationDaemon._trayManager) {
 +        notificationDaemon = Main.notificationDaemon._fdoNotificationDaemon;
 +        getSource = Lang.bind(notificationDaemon, NotificationDaemon.FdoNotificationDaemon.prototype._getSource);
 +    }
-+    else {
++    else if (Main.notificationDaemon._trayManager) {
 +        notificationDaemon = Main.notificationDaemon;
 +        getSource = Lang.bind(notificationDaemon, NotificationDaemon.NotificationDaemon.prototype._getSource);
++    }
++    else {
++        NotificationDaemon.STANDARD_TRAY_ICON_IMPLEMENTATIONS = {
++            'bluetooth-applet': 1, 'gnome-sound-applet': 1, 'nm-applet': 1,
++            'gnome-power-manager': 1, 'keyboard': 1, 'a11y-keyboard': 1,
++            'kbd-scrolllock': 1, 'kbd-numlock': 1, 'kbd-capslock': 1, 'ibus-ui-gtk': 1
++        };
 +    }
 +}
 +
 +function enable() {
-+    GLib.idle_add(GLib.PRIORITY_LOW, moveToTop);
++    if (notificationDaemon)
++        GLib.idle_add(GLib.PRIORITY_LOW, moveToTop);
++    else
++        createTray();
 +}
 +
 +function createSource (title, pid, ndata, sender, trayIcon) { 
@@ -118,7 +133,7 @@ index 0000000..97f8c78
 +    let parent = box.get_parent();
 +
 +    let scaleFactor = St.ThemeContext.get_for_stage(global.stage).scale_factor;
-+    let iconSize = Panel.PANEL_ICON_SIZE * scaleFactor;
++    let iconSize = PANEL_ICON_SIZE * scaleFactor;
 +
 +    icon.set_size(iconSize, iconSize);
 +    box.add_actor(icon);
@@ -175,6 +190,21 @@ index 0000000..97f8c78
 +    parent.destroy();
 +    icon.destroy();
 +    icons.splice(icons.indexOf(icon), 1);
++}
++
++function createTray() {
++    sysTray = new Shell.TrayManager();
++    sysTray.connect('tray-icon-added', onTrayIconAdded);
++    sysTray.connect('tray-icon-removed', onTrayIconRemoved);
++    sysTray.manage_screen(global.screen, Main.panel.actor);
++}
++
++function destroyTray() {
++    icons.forEach(icon => { icon.get_parent().destroy(); });
++    icons = [];
++
++    sysTray = null;
++    System.gc(); // force finalizing tray to unmanage screen
 +}
 +
 +function moveToTop() {
@@ -250,7 +280,10 @@ index 0000000..97f8c78
 +}
 +
 +function disable() {
-+    moveToTray();
++    if (notificationDaemon)
++        moveToTray();
++    else
++        destroyTray();
 +}
 diff --git a/extensions/top-icons/metadata.json.in b/extensions/top-icons/metadata.json.in
 new file mode 100644
@@ -276,13 +309,13 @@ index 0000000..25134b6
 @@ -0,0 +1 @@
 +/* This extensions requires no special styling */
 -- 
-2.13.0
+2.14.2
 
 
-From 774167b7d8a0f413c8ffce2979bc69e9e1e28466 Mon Sep 17 00:00:00 2001
+From 1c3daaf0284f93f8fb0b80acae332c9629aabd6d Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Florian=20M=C3=BCllner?= <fmuellner@gnome.org>
 Date: Wed, 20 May 2015 18:05:41 +0200
-Subject: [PATCH 2/4] Add dash-to-dock extension
+Subject: [PATCH 2/5] Add dash-to-dock extension
 
 ---
  configure.ac                                       |    5 +-
@@ -323,7 +356,7 @@ Subject: [PATCH 2/4] Add dash-to-dock extension
  create mode 100644 extensions/dash-to-dock/windowPreview.js
 
 diff --git a/configure.ac b/configure.ac
-index 3b7aca9..cc7cd29 100644
+index 8880911..4178191 100644
 --- a/configure.ac
 +++ b/configure.ac
 @@ -31,7 +31,7 @@ AC_SUBST([SHELL_VERSION])
@@ -12999,13 +13032,13 @@ index 0000000..4f84b4d
 +});
 +
 -- 
-2.13.0
+2.14.2
 
 
-From aa76304194ae13defe36cadf3aa8e73031d7a7ad Mon Sep 17 00:00:00 2001
+From 9f6e5b7f81fe3796d04ee8585a8319bb6aa17b74 Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Florian=20M=C3=BCllner?= <fmuellner@gnome.org>
 Date: Wed, 20 May 2015 18:55:47 +0200
-Subject: [PATCH 3/4] Add panel-favorites extension
+Subject: [PATCH 3/5] Add panel-favorites extension
 
 ---
  configure.ac                                |   5 +-
@@ -13020,7 +13053,7 @@ Subject: [PATCH 3/4] Add panel-favorites extension
  create mode 100644 extensions/panel-favorites/stylesheet.css
 
 diff --git a/configure.ac b/configure.ac
-index cc7cd29..f05b0cb 100644
+index 4178191..0602094 100644
 --- a/configure.ac
 +++ b/configure.ac
 @@ -31,7 +31,7 @@ AC_SUBST([SHELL_VERSION])
@@ -13368,13 +13401,13 @@ index 0000000..120adac
 +    -y-offset: 6px;
 +}
 -- 
-2.13.0
+2.14.2
 
 
-From d1f53a86db0e65d08cc7664561b874169c4dd85c Mon Sep 17 00:00:00 2001
+From baec74c44a6d57b4525466403d164a5ab0112259 Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Florian=20M=C3=BCllner?= <fmuellner@gnome.org>
 Date: Fri, 4 Mar 2016 17:07:21 +0100
-Subject: [PATCH 4/4] Add updates-dialog extension
+Subject: [PATCH 4/5] Add updates-dialog extension
 
 ---
  configure.ac                                       |   5 +-
@@ -13392,7 +13425,7 @@ Subject: [PATCH 4/4] Add updates-dialog extension
  create mode 100644 extensions/updates-dialog/stylesheet.css
 
 diff --git a/configure.ac b/configure.ac
-index f05b0cb..7944b52 100644
+index 0602094..98c6983 100644
 --- a/configure.ac
 +++ b/configure.ac
 @@ -31,7 +31,7 @@ AC_SUBST([SHELL_VERSION])
@@ -14001,5 +14034,124 @@ index d98ca1b..43a817f 100644
  extensions/user-theme/org.gnome.shell.extensions.user-theme.gschema.xml
  extensions/window-list/extension.js
 -- 
-2.13.0
+2.14.2
+
+
+From d640b8f483903cf13c0a1c09fbc4b064dea3b920 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Florian=20M=C3=BCllner?= <fmuellner@gnome.org>
+Date: Thu, 1 Jun 2017 23:57:14 +0200
+Subject: [PATCH 5/5] Add no-hot-corner extension
+
+---
+ configure.ac                              |  5 +++--
+ extensions/no-hot-corner/Makefile.am      |  3 +++
+ extensions/no-hot-corner/extension.js     | 31 +++++++++++++++++++++++++++++++
+ extensions/no-hot-corner/metadata.json.in |  9 +++++++++
+ extensions/no-hot-corner/stylesheet.css   |  1 +
+ 5 files changed, 47 insertions(+), 2 deletions(-)
+ create mode 100644 extensions/no-hot-corner/Makefile.am
+ create mode 100644 extensions/no-hot-corner/extension.js
+ create mode 100644 extensions/no-hot-corner/metadata.json.in
+ create mode 100644 extensions/no-hot-corner/stylesheet.css
+
+diff --git a/configure.ac b/configure.ac
+index 98c6983..34b2171 100644
+--- a/configure.ac
++++ b/configure.ac
+@@ -31,7 +31,7 @@ AC_SUBST([SHELL_VERSION])
+ dnl keep this in alphabetic order
+ CLASSIC_EXTENSIONS="apps-menu places-menu alternate-tab launch-new-instance window-list"
+ DEFAULT_EXTENSIONS="$CLASSIC_EXTENSIONS drive-menu screenshot-window-sizer windowsNavigator workspace-indicator"
+-ALL_EXTENSIONS="$DEFAULT_EXTENSIONS auto-move-windows dash-to-dock example native-window-placement panel-favorites top-icons updates-dialog user-theme"
++ALL_EXTENSIONS="$DEFAULT_EXTENSIONS auto-move-windows dash-to-dock example native-window-placement no-hot-corner panel-favorites top-icons updates-dialog user-theme"
+ AC_SUBST(CLASSIC_EXTENSIONS, [$CLASSIC_EXTENSIONS])
+ AC_SUBST(ALL_EXTENSIONS, [$ALL_EXTENSIONS])
+ AC_ARG_ENABLE([extensions],
+@@ -63,7 +63,7 @@ ENABLED_EXTENSIONS=
+ for e in $enable_extensions; do
+ 	case $e in
+ dnl		keep this in alphabetic order
+-		alternate-tab|apps-menu|auto-move-windows|dash-to-dock|drive-menu|example|launch-new-instance|native-window-placement|panel-favorites|places-menu|screenshot-window-sizer|top-icons|updates-dialog|user-theme|window-list|windowsNavigator|workspace-indicator)
++		alternate-tab|apps-menu|auto-move-windows|dash-to-dock|drive-menu|example|launch-new-instance|native-window-placement|no-hot-corner|panel-favorites|places-menu|screenshot-window-sizer|top-icons|updates-dialog|user-theme|window-list|windowsNavigator|workspace-indicator)
+ 			ENABLED_EXTENSIONS="$ENABLED_EXTENSIONS $e"
+ 			;;
+ 		*)
+@@ -86,6 +86,7 @@ AC_CONFIG_FILES([
+   extensions/example/Makefile
+   extensions/launch-new-instance/Makefile
+   extensions/native-window-placement/Makefile
++  extensions/no-hot-corner/Makefile
+   extensions/panel-favorites/Makefile
+   extensions/places-menu/Makefile
+   extensions/screenshot-window-sizer/Makefile
+diff --git a/extensions/no-hot-corner/Makefile.am b/extensions/no-hot-corner/Makefile.am
+new file mode 100644
+index 0000000..903b272
+--- /dev/null
++++ b/extensions/no-hot-corner/Makefile.am
+@@ -0,0 +1,3 @@
++EXTENSION_ID = no-hot-corner
++
++include ../../extension.mk
+diff --git a/extensions/no-hot-corner/extension.js b/extensions/no-hot-corner/extension.js
+new file mode 100644
+index 0000000..e7a0d63
+--- /dev/null
++++ b/extensions/no-hot-corner/extension.js
+@@ -0,0 +1,31 @@
++const Main = imports.ui.main;
++
++let _id;
++
++function _disableHotCorners() {
++  // Disables all hot corners
++  Main.layoutManager.hotCorners.forEach(function(hotCorner) {
++    if (!hotCorner) {
++      return;
++    }
++
++    hotCorner._toggleOverview = function() {};
++    hotCorner._pressureBarrier._trigger = function() {};
++  });
++}
++
++function init() {
++}
++
++function enable() {
++  _disableHotCorners();
++  // Hot corners may be re-created afterwards (for example, If there's a monitor change).
++  // So we catch all changes.
++  _id = Main.layoutManager.connect('hot-corners-changed', _disableHotCorners);
++}
++
++function disable() {
++  // Disconnects the callback and re-creates the hot corners
++  Main.layoutManager.disconnect(_id);
++  Main.layoutManager._updateHotCorners();
++}
+diff --git a/extensions/no-hot-corner/metadata.json.in b/extensions/no-hot-corner/metadata.json.in
+new file mode 100644
+index 0000000..406d83b
+--- /dev/null
++++ b/extensions/no-hot-corner/metadata.json.in
+@@ -0,0 +1,9 @@
++{
++"extension-id": "@extension_id@",
++"uuid": "@uuid@",
++"name": "No Topleft Hot Corner",
++"description": "Disable the hot corner in the top left; you can still reach the overview by clicking the Activities button or pressing the dedicated key.",
++"shell-version": [ "@shell_current@" ],
++"url": "https://github.com/HROMANO/nohotcorner/",
++"version": 15
++}
+diff --git a/extensions/no-hot-corner/stylesheet.css b/extensions/no-hot-corner/stylesheet.css
+new file mode 100644
+index 0000000..25134b6
+--- /dev/null
++++ b/extensions/no-hot-corner/stylesheet.css
+@@ -0,0 +1 @@
++/* This extensions requires no special styling */
+-- 
+2.14.2
 
