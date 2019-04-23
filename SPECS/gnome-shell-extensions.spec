@@ -6,7 +6,7 @@
 
 Name:           gnome-shell-extensions
 Version:        3.28.1
-Release:        5%{?dist}
+Release:        5%{?dist}.1
 Summary:        Modify and extend GNOME Shell functionality and behavior
 
 Group:          User Interface/Desktops
@@ -34,6 +34,7 @@ Patch5: 0001-apps-menu-Explicitly-set-label_actor.patch
 Patch6: resurrect-system-monitor.patch
 Patch7: 0001-data-drop-app-icon-styling.patch
 Patch11: 0001-Include-top-icons-in-classic-session.patch
+Patch12: 0001-window-list-drop-button-grab-when-leaving-button.patch
 
 Patch99: 0001-Revert-data-Remove-nautilus-classic.patch
 
@@ -490,6 +491,10 @@ fi
 
 
 %changelog
+* Fri Mar 15 2019 Ray Strode <rstrode@redhat.com> - 3.28.1-6
+- Fix stuck grab bug
+  Resolves: #1697555
+
 * Tue Sep 04 2018 Ray Strode <rstrode@redhat.com> - 3.28.1-5
 - Get rid of weird drop shadow next to app menu
   Resolves: #1599841
