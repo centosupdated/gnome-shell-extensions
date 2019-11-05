@@ -1,7 +1,7 @@
-From 901e1b32939d27b0b0edabe99705fd3066d360ba Mon Sep 17 00:00:00 2001
+From 7c3b0af4fde0b542089f2b0c84250404eef0ecca Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Florian=20M=C3=BCllner?= <fmuellner@gnome.org>
 Date: Wed, 17 May 2017 19:13:50 +0200
-Subject: [PATCH 1/4] extensions: Resurrect systemMonitor extension
+Subject: [PATCH 1/5] extensions: Resurrect systemMonitor extension
 
 The extension was removed upstream because:
  - it hooks into the message tray that was removed
@@ -476,134 +476,419 @@ index 0000000..13f95ec
 +    font-weight: bold;
 +}
 diff --git a/meson.build b/meson.build
-index 201c484..cde2d34 100644
+index 6e8c41f..6764f9a 100644
 --- a/meson.build
 +++ b/meson.build
-@@ -57,6 +57,7 @@ all_extensions += [
+@@ -55,6 +55,7 @@ all_extensions += [
    'native-window-placement',
    'no-hot-corner',
    'panel-favorites',
 +  'systemMonitor',
    'top-icons',
    'updates-dialog',
-   'user-theme'
+   'user-theme',
 -- 
-2.20.1
+2.21.0
 
 
-From a0583c021dd74378618139d760b2c4d6d528f11a Mon Sep 17 00:00:00 2001
+From ddf4d70df56321366a2cb8b89689d59be4dbb718 Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Florian=20M=C3=BCllner?= <fmuellner@gnome.org>
-Date: Wed, 17 May 2017 19:31:58 +0200
-Subject: [PATCH 2/4] systemMonitor: Move indicators to calendar
+Date: Fri, 17 May 2019 22:55:48 +0000
+Subject: [PATCH 2/5] systemMonitor: Modernise code
 
-The message tray joined the invisible choir, so we have to find
-a new home for the extension UI. The message list in the calendar
-drop-down looks like the best option, given that it replaced the
-old tray (and also took over the old keyboard shortcut to bring
-it up quickly).
+ - port to ES6 classes
+ - replace Lang.bind()
+ - destructure imports
+ - fix style issues (stray/missing spaces/semi-colons, indent, ...)
 ---
- extensions/systemMonitor/extension.js   | 56 ++++++++++++-------------
- extensions/systemMonitor/stylesheet.css | 14 -------
- 2 files changed, 28 insertions(+), 42 deletions(-)
+ extensions/systemMonitor/extension.js | 377 +++++++++++++-------------
+ 1 file changed, 192 insertions(+), 185 deletions(-)
 
 diff --git a/extensions/systemMonitor/extension.js b/extensions/systemMonitor/extension.js
-index 7b09df0..1388a1f 100644
+index 7b09df0..89f8916 100644
 --- a/extensions/systemMonitor/extension.js
 +++ b/extensions/systemMonitor/extension.js
-@@ -4,10 +4,12 @@ const Clutter = imports.gi.Clutter;
- const GTop = imports.gi.GTop;
- const Lang = imports.lang;
- const Mainloop = imports.mainloop;
-+const Signals = imports.signals;
- const St = imports.gi.St;
- const Shell = imports.gi.Shell;
+@@ -1,22 +1,16 @@
+ /* -*- mode: js2; js2-basic-offset: 4; indent-tabs-mode: nil -*- */
  
+-const Clutter = imports.gi.Clutter;
+-const GTop = imports.gi.GTop;
+-const Lang = imports.lang;
+-const Mainloop = imports.mainloop;
+-const St = imports.gi.St;
+-const Shell = imports.gi.Shell;
++/* exported init */
+ 
++const { Clutter, GLib, GTop, Shell, St } = imports.gi;
++
++const ExtensionUtils = imports.misc.extensionUtils;
  const Main = imports.ui.main;
-+const MessageList = imports.ui.messageList;
  const Tweener = imports.ui.tweener;
  
  const Gettext = imports.gettext.domain('gnome-shell-extensions');
-@@ -29,18 +31,21 @@ const Indicator = new Lang.Class({
+ const _ = Gettext.gettext;
  
-     _init: function() {
+-const ExtensionUtils = imports.misc.extensionUtils;
+-const Me = ExtensionUtils.getCurrentExtension();
+-const Convenience = Me.imports.convenience;
+-
+ const INDICATOR_UPDATE_INTERVAL = 500;
+ const INDICATOR_NUM_GRID_LINES = 3;
+ 
+@@ -24,32 +18,38 @@ const ITEM_LABEL_SHOW_TIME = 0.15;
+ const ITEM_LABEL_HIDE_TIME = 0.1;
+ const ITEM_HOVER_TIMEOUT = 300;
+ 
+-const Indicator = new Lang.Class({
+-    Name: 'SystemMonitor.Indicator',
+-
+-    _init: function() {
++const Indicator = class {
++    constructor() {
          this._initValues();
 -        this.drawing_area = new St.DrawingArea({ reactive: true });
-+        this.drawing_area = new St.DrawingArea();
-         this.drawing_area.connect('repaint', Lang.bind(this, this._draw));
+-        this.drawing_area.connect('repaint', Lang.bind(this, this._draw));
 -        this.drawing_area.connect('button-press-event', function() {
-+
-+        this.actor = new St.Button({ style_class: "message message-content extension-systemMonitor-indicator-area",
-+				      x_expand: true, x_fill: true,
-+                                      y_fill: true, can_focus: true });
-+        this.actor.add_actor(this.drawing_area);
-+
-+        this.actor.connect('clicked', function() {
++        this._drawingArea = new St.DrawingArea({ reactive: true });
++        this._drawingArea.connect('repaint', this._draw.bind(this));
++        this._drawingArea.connect('button-press-event', () => {
              let app = Shell.AppSystem.get_default().lookup_app('gnome-system-monitor.desktop');
              app.open_new_window(-1);
--            return true;
--        });
+             return true;
+         });
  
 -        this.actor = new St.Bin({ style_class: "extension-systemMonitor-indicator-area",
 -                                  reactive: true, track_hover: true,
 -				  x_fill: true, y_fill: true });
 -        this.actor.add_actor(this.drawing_area);
-+            Main.overview.hide();
-+            Main.panel.closeCalendar();
++        this.actor = new St.Bin({
++            style_class: 'extension-systemMonitor-indicator-area',
++            reactive: true,
++            track_hover: true,
++            x_fill: true,
++            y_fill: true
 +        });
++        this.actor.add_actor(this._drawingArea);
  
-         this._timeout = Mainloop.timeout_add(INDICATOR_UPDATE_INTERVAL, Lang.bind(this, function () {
-             this._updateValues();
-@@ -73,6 +78,7 @@ const Indicator = new Lang.Class({
+-        this._timeout = Mainloop.timeout_add(INDICATOR_UPDATE_INTERVAL, Lang.bind(this, function () {
+-            this._updateValues();
+-            this.drawing_area.queue_repaint();
+-            return true;
+-        }));
+-    },
++        this.actor.connect('destroy', this._onDestroy.bind(this));
+ 
+-    showLabel: function() {
++        this._timeout = GLib.timeout_add(GLib.PRIORITY_DEFAULT,
++            INDICATOR_UPDATE_INTERVAL,
++            () => {
++                this._updateValues();
++                this._drawingArea.queue_repaint();
++                return GLib.SOURCE_CONTINUE;
++            });
++    }
++
++    showLabel() {
+         if (this.label == null)
+             return;
+ 
+@@ -58,12 +58,10 @@ const Indicator = new Lang.Class({
+ 
+         let [stageX, stageY] = this.actor.get_transformed_position();
+ 
+-	let itemWidth = this.actor.allocation.x2 - this.actor.allocation.x1;
+-        let itemHeight = this.actor.allocation.y2 - this.actor.allocation.y1;
++        let itemWidth = this.actor.allocation.x2 - this.actor.allocation.x1;
+ 
+-	let labelWidth = this.label.width;
+-        let labelHeight = this.label.height;
+-        let xOffset = Math.floor((itemWidth - labelWidth) / 2)
++        let labelWidth = this.label.width;
++        let xOffset = Math.floor((itemWidth - labelWidth) / 2);
+ 
+         let x = stageX + xOffset;
+ 
+@@ -73,48 +71,51 @@ const Indicator = new Lang.Class({
          let y = stageY - this.label.get_height() - yOffset;
  
          this.label.set_position(x, y);
-+        this.label.get_parent().set_child_above_sibling(this.label, null);
-         Tweener.addTween(this.label,
-                          { opacity: 255,
-                            time: ITEM_LABEL_SHOW_TIME,
-@@ -100,6 +106,14 @@ const Indicator = new Lang.Class({
-                          });
-     },
- 
-+    /* MessageList.Message boilerplate */
-+    canClose: function() {
-+        return false;
-+    },
+-        Tweener.addTween(this.label,
+-                         { opacity: 255,
+-                           time: ITEM_LABEL_SHOW_TIME,
+-                           transition: 'easeOutQuad',
+-                         });
+-    },
+-
+-    setLabelText: function(text) {
++        Tweener.addTween(this.label, {
++            opacity: 255,
++            time: ITEM_LABEL_SHOW_TIME,
++            transition: 'easeOutQuad',
++        });
++    }
 +
-+    clear: function() {
-+    },
-+
-     destroy: function() {
-         Mainloop.source_remove(this._timeout);
++    setLabelText(text) {
+         if (this.label == null)
+-            this.label = new St.Label({ style_class: 'extension-systemMonitor-indicator-label'});
++            this.label = new St.Label({
++                style_class: 'extension-systemMonitor-indicator-label'
++            });
  
-@@ -194,6 +208,7 @@ const Indicator = new Lang.Class({
+         this.label.set_text(text);
+         Main.layoutManager.addChrome(this.label);
+         this.label.hide();
+-    },
+-
+-    hideLabel: function () {
+-        Tweener.addTween(this.label,
+-                         { opacity: 0,
+-                           time: ITEM_LABEL_HIDE_TIME,
+-                           transition: 'easeOutQuad',
+-                           onComplete: Lang.bind(this, function() {
+-                               this.label.hide();
+-                           })
+-                         });
+-    },
+-
+-    destroy: function() {
+-        Mainloop.source_remove(this._timeout);
++    }
+ 
++    hideLabel() {
++        Tweener.addTween(this.label, {
++            opacity: 0,
++            time: ITEM_LABEL_HIDE_TIME,
++            transition: 'easeOutQuad',
++            onComplete: () => this.label.hide()
++        });
++    }
++
++    destroy() {
+         this.actor.destroy();
+-	if (this.label)
+-	    this.label.destroy();
+-    },
++    }
++
++    _onDestroy() {
++        GLib.source_remove(this._timeout);
++
++        if (this.label)
++            this.label.destroy();
++    }
+ 
+-    _initValues: function() {
+-    },
++    _initValues() {
++    }
+ 
+-    _updateValues: function() {
+-    },
++    _updateValues() {
++    }
+ 
+-    _draw: function(area) {
++    _draw(area) {
+         let [width, height] = area.get_surface_size();
+         let themeNode = this.actor.get_theme_node();
+         let cr = area.get_context();
+@@ -123,12 +124,12 @@ const Indicator = new Lang.Class({
+         let color = themeNode.get_color(this.gridColor);
+         let gridOffset = Math.floor(height / (INDICATOR_NUM_GRID_LINES + 1));
+         for (let i = 1; i <= INDICATOR_NUM_GRID_LINES; ++i) {
+-                cr.moveTo(0, i * gridOffset + .5);
+-                cr.lineTo(width, i * gridOffset + .5);
++            cr.moveTo(0, i * gridOffset + .5);
++            cr.lineTo(width, i * gridOffset + .5);
+         }
+         Clutter.cairo_set_source_color(cr, color);
+         cr.setLineWidth(1);
+-        cr.setDash([4,1], 0);
++        cr.setDash([4, 1], 0);
+         cr.stroke();
+ 
+         //draw the foreground
+@@ -155,12 +156,12 @@ const Indicator = new Lang.Class({
+         let renderStats = this.renderStats;
+ 
+         // Make sure we don't have more sample points than pixels
+-        renderStats.map(Lang.bind(this, function(k){
++        renderStats.map(k => {
+             let stat = this.stats[k];
+             if (stat.values.length > width) {
+                 stat.values = stat.values.slice(stat.values.length - width, stat.values.length);
+             }
+-        }));
++        });
+ 
+         for (let i = 0; i < renderStats.length; ++i) {
+             let stat = this.stats[renderStats[i]];
+@@ -178,10 +179,10 @@ const Indicator = new Lang.Class({
+                 cr.lineTo(0, height);
+                 cr.closePath();
+             } else {
+-                let nextStat = this.stats[renderStats[i+1]];
++                let nextStat = this.stats[renderStats[i + 1]];
+                 makePath(nextStat.values, true);
+             }
+-            cr.closePath()
++            cr.closePath();
+             Clutter.cairo_set_source_color(cr, color);
+             cr.fill();
+ 
+@@ -193,40 +194,42 @@ const Indicator = new Lang.Class({
+             cr.stroke();
          }
      }
- });
-+Signals.addSignalMethods(Indicator.prototype); // For MessageList.Message compat
+-});
+-
+-const CpuIndicator = new Lang.Class({
+-    Name: 'SystemMonitor.CpuIndicator',
+-    Extends: Indicator,
++};
  
- const CpuIndicator = new Lang.Class({
-     Name: 'SystemMonitor.CpuIndicator',
-@@ -302,9 +317,7 @@ const Extension = new Lang.Class({
-     },
+-    _init: function() {
+-        this.parent();
++const CpuIndicator = class extends Indicator {
++    constructor() {
++        super();
  
-     enable: function() {
+         this.gridColor = '-grid-color';
+-        this.renderStats = [ 'cpu-user', 'cpu-sys', 'cpu-iowait' ];
++        this.renderStats = ['cpu-user', 'cpu-sys', 'cpu-iowait'];
+ 
+         // Make sure renderStats is sorted as necessary for rendering
+-        let renderStatOrder = {'cpu-total': 0, 'cpu-user': 1, 'cpu-sys': 2, 'cpu-iowait': 3};
+-        this.renderStats = this.renderStats.sort(function(a,b) {
++        let renderStatOrder = {
++            'cpu-total': 0,
++            'cpu-user': 1,
++            'cpu-sys': 2,
++            'cpu-iowait': 3
++        };
++        this.renderStats = this.renderStats.sort((a, b) => {
+             return renderStatOrder[a] - renderStatOrder[b];
+         });
+ 
+-	this.setLabelText(_("CPU"));
+-    },
++        this.setLabelText(_('CPU'));
++    }
+ 
+-    _initValues: function() {
++    _initValues() {
+         this._prev = new GTop.glibtop_cpu;
+         GTop.glibtop_get_cpu(this._prev);
+ 
+         this.stats = {
+-                       'cpu-user': {color: '-cpu-user-color', values: []},
+-                       'cpu-sys': {color: '-cpu-sys-color', values: []},
+-                       'cpu-iowait': {color: '-cpu-iowait-color', values: []},
+-                       'cpu-total': {color: '-cpu-total-color', values: []}
+-                     };
+-    },
+-
+-    _updateValues: function() {
++            'cpu-user': { color: '-cpu-user-color', values: [] },
++            'cpu-sys': { color: '-cpu-sys-color', values: [] },
++            'cpu-iowait': { color: '-cpu-iowait-color', values: [] },
++            'cpu-total': { color: '-cpu-total-color', values: [] }
++        };
++    }
++
++    _updateValues() {
+         let cpu = new GTop.glibtop_cpu;
+         let t = 0.0;
+         GTop.glibtop_get_cpu(cpu);
+@@ -246,37 +249,34 @@ const CpuIndicator = new Lang.Class({
+ 
+         this._prev = cpu;
+     }
+-});
++};
+ 
+-const MemoryIndicator = new Lang.Class({
+-    Name: 'SystemMonitor.MemoryIndicator',
+-    Extends: Indicator,
+-
+-    _init: function() {
+-        this.parent();
++const MemoryIndicator = class extends Indicator {
++    constructor() {
++        super();
+ 
+         this.gridColor = '-grid-color';
+-        this.renderStats = [ 'mem-user', 'mem-other', 'mem-cached' ];
++        this.renderStats = ['mem-user', 'mem-other', 'mem-cached'];
+ 
+         // Make sure renderStats is sorted as necessary for rendering
+         let renderStatOrder = { 'mem-cached': 0, 'mem-other': 1, 'mem-user': 2 };
+-        this.renderStats = this.renderStats.sort(function(a,b) {
++        this.renderStats = this.renderStats.sort((a, b) => {
+             return renderStatOrder[a] - renderStatOrder[b];
+         });
+ 
+-	this.setLabelText(_("Memory"));
+-    },
++        this.setLabelText(_('Memory'));
++    }
+ 
+-    _initValues: function() {
++    _initValues() {
+         this.mem = new GTop.glibtop_mem;
+         this.stats = {
+-                        'mem-user': { color: "-mem-user-color", values: [] },
+-                        'mem-other': { color: "-mem-other-color", values: [] },
+-                        'mem-cached': { color: "-mem-cached-color", values: [] }
+-                     };
+-    },
++            'mem-user': { color: '-mem-user-color', values: [] },
++            'mem-other': { color: '-mem-other-color', values: [] },
++            'mem-cached': { color: '-mem-cached-color', values: [] }
++        };
++    }
+ 
+-    _updateValues: function() {
++    _updateValues() {
+         GTop.glibtop_get_mem(this.mem);
+ 
+         let t = this.mem.user / this.mem.total;
+@@ -286,90 +286,97 @@ const MemoryIndicator = new Lang.Class({
+         t += this.mem.cached / this.mem.total;
+         this.stats['mem-cached'].values.push(t);
+     }
+-});
++};
+ 
+ const INDICATORS = [CpuIndicator, MemoryIndicator];
+ 
+-const Extension = new Lang.Class({
+-    Name: 'SystemMonitor.Extension',
+-
+-    _init: function() {
+-	Convenience.initTranslations();
+-
+-	this._showLabelTimeoutId = 0;
+-	this._resetHoverTimeoutId = 0;
+-	this._labelShowing = false;
+-    },
+-
+-    enable: function() {
 -	this._box = new St.BoxLayout({ style_class: 'extension-systemMonitor-container',
 -				       x_align: Clutter.ActorAlign.START,
 -				       x_expand: true });
-+	this._section = new MessageList.MessageListSection(_("System Monitor"));
- 	this._indicators = [ ];
- 
- 	for (let i = 0; i < INDICATORS.length; i++) {
-@@ -313,31 +326,18 @@ const Extension = new Lang.Class({
-             indicator.actor.connect('notify::hover', Lang.bind(this, function() {
- 		this._onHover(indicator);
- 	    }));
+-	this._indicators = [ ];
+-
+-	for (let i = 0; i < INDICATORS.length; i++) {
+-	    let indicator = new (INDICATORS[i])();
+-
+-            indicator.actor.connect('notify::hover', Lang.bind(this, function() {
+-		this._onHover(indicator);
+-	    }));
 -	    this._box.add_actor(indicator.actor);
-+	    this._section.addMessage(indicator, false);
- 	    this._indicators.push(indicator);
- 	}
- 
+-	    this._indicators.push(indicator);
+-	}
+-
 -	this._boxHolder = new St.BoxLayout({ x_expand: true,
 -					     y_expand: true,
 -					     x_align: Clutter.ActorAlign.START,
@@ -614,23 +899,285 @@ index 7b09df0..1388a1f 100644
 -
 -	this._boxHolder.add_child(this._box);
 -	this._boxHolder.add_child(menuButton);
-+        Main.panel.statusArea.dateMenu._messageList._addSection(this._section);
-+        this._section.actor.get_parent().set_child_at_index(this._section.actor, 0);
-     },
- 
-     disable: function() {
- 	this._indicators.forEach(function(i) { i.destroy(); });
- 
+-    },
+-
+-    disable: function() {
+-	this._indicators.forEach(function(i) { i.destroy(); });
+-
 -	let menuButton = Main.messageTray._messageTrayMenuButton.actor;
 -	this._boxHolder.remove_child(menuButton);
 -	Main.messageTray.actor.add_child(menuButton);
 -
 -	this._box.destroy();
 -	this._boxHolder.destroy();
-+        Main.panel.statusArea.dateMenu._messageList._removeSection(this._section);
-     },
+-    },
+-
+-    _onHover: function (item) {
++class Extension {
++    constructor() {
++        ExtensionUtils.initTranslations();
++
++        this._showLabelTimeoutId = 0;
++        this._resetHoverTimeoutId = 0;
++        this._labelShowing = false;
++    }
++
++    enable() {
++        this._box = new St.BoxLayout({
++            style_class: 'extension-systemMonitor-container',
++            x_align: Clutter.ActorAlign.START,
++            x_expand: true
++        });
++        this._indicators = [];
++
++        for (let i = 0; i < INDICATORS.length; i++) {
++            let indicator = new (INDICATORS[i])();
++
++            indicator.actor.connect('notify::hover', () => {
++                this._onHover(indicator);
++            });
++            this._box.add_actor(indicator.actor);
++            this._indicators.push(indicator);
++        }
++
++        this._boxHolder = new St.BoxLayout({
++            x_expand: true,
++            y_expand: true,
++            x_align: Clutter.ActorAlign.START,
++        });
++        let menuButton = Main.messageTray._messageTrayMenuButton.actor;
++        Main.messageTray.actor.remove_child(menuButton);
++        Main.messageTray.actor.add_child(this._boxHolder);
++
++        this._boxHolder.add_child(this._box);
++        this._boxHolder.add_child(menuButton);
++    }
++
++    disable() {
++        this._indicators.forEach(i => i.destroy());
++
++        let menuButton = Main.messageTray._messageTrayMenuButton.actor;
++        this._boxHolder.remove_child(menuButton);
++        Main.messageTray.actor.add_child(menuButton);
++
++        this._box.destroy();
++        this._boxHolder.destroy();
++    }
++
++    _onHover(item) {
+         if (item.actor.get_hover()) {
+-            if (this._showLabelTimeoutId == 0) {
+-                let timeout = this._labelShowing ? 0 : ITEM_HOVER_TIMEOUT;
+-                this._showLabelTimeoutId = Mainloop.timeout_add(timeout,
+-                    Lang.bind(this, function() {
+-                        this._labelShowing = true;
+-                        item.showLabel();
+-                        return false;
+-                    }));
+-                if (this._resetHoverTimeoutId > 0) {
+-                    Mainloop.source_remove(this._resetHoverTimeoutId);
+-                    this._resetHoverTimeoutId = 0;
+-                }
++            if (this._showLabelTimeoutId)
++                return;
++
++            let timeout = this._labelShowing ? 0 : ITEM_HOVER_TIMEOUT;
++            this._showLabelTimeoutId = GLib.timeout_add(GLib.PRIORITY_DEFAULT,
++                timeout,
++                () => {
++                    this._labelShowing = true;
++                    item.showLabel();
++                    this._showLabelTimeoutId = 0;
++                    return GLib.SOURCE_REMOVE;
++                });
++
++            if (this._resetHoverTimeoutId > 0) {
++                GLib.source_remove(this._resetHoverTimeoutId);
++                this._resetHoverTimeoutId = 0;
+             }
+         } else {
+             if (this._showLabelTimeoutId > 0)
+-                Mainloop.source_remove(this._showLabelTimeoutId);
++                GLib.source_remove(this._showLabelTimeoutId);
+             this._showLabelTimeoutId = 0;
+             item.hideLabel();
+-            if (this._labelShowing) {
+-                this._resetHoverTimeoutId = Mainloop.timeout_add(ITEM_HOVER_TIMEOUT,
+-                    Lang.bind(this, function() {
+-                        this._labelShowing = false;
+-                        return false;
+-                    }));
+-            }
++            if (!this._labelShowing)
++                return;
++
++            this._resetHoverTimeoutId = GLib.timeout_add(GLib.PRIORITY_DEFAULT,
++                ITEM_HOVER_TIMEOUT,
++                () => {
++                    this._labelShowing = false;
++                    return GLib.SOURCE_REMOVE;
++                });
+         }
+-    },
+-});
++    }
++}
  
-     _onHover: function (item) {
+ function init() {
+     return new Extension();
+-- 
+2.21.0
+
+
+From e7ea49cd416e8ede9767f5ade46a06764d1e9a5b Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Florian=20M=C3=BCllner?= <fmuellner@gnome.org>
+Date: Wed, 17 May 2017 19:31:58 +0200
+Subject: [PATCH 3/5] systemMonitor: Move indicators to calendar
+
+The message tray joined the invisible choir, so we have to find
+a new home for the extension UI. The message list in the calendar
+drop-down looks like the best option, given that it replaced the
+old tray (and also took over the old keyboard shortcut to bring
+it up quickly).
+---
+ extensions/systemMonitor/extension.js   | 65 ++++++++++++-------------
+ extensions/systemMonitor/stylesheet.css | 14 ------
+ 2 files changed, 31 insertions(+), 48 deletions(-)
+
+diff --git a/extensions/systemMonitor/extension.js b/extensions/systemMonitor/extension.js
+index 89f8916..0188960 100644
+--- a/extensions/systemMonitor/extension.js
++++ b/extensions/systemMonitor/extension.js
+@@ -3,9 +3,11 @@
+ /* exported init */
+ 
+ const { Clutter, GLib, GTop, Shell, St } = imports.gi;
++const Signals = imports.signals;
+ 
+ const ExtensionUtils = imports.misc.extensionUtils;
+ const Main = imports.ui.main;
++const MessageList = imports.ui.messageList;
+ const Tweener = imports.ui.tweener;
+ 
+ const Gettext = imports.gettext.domain('gnome-shell-extensions');
+@@ -21,22 +23,25 @@ const ITEM_HOVER_TIMEOUT = 300;
+ const Indicator = class {
+     constructor() {
+         this._initValues();
+-        this._drawingArea = new St.DrawingArea({ reactive: true });
++        this._drawingArea = new St.DrawingArea();
+         this._drawingArea.connect('repaint', this._draw.bind(this));
+-        this._drawingArea.connect('button-press-event', () => {
++
++        this.actor = new St.Button({
++            style_class: 'message message-content extension-systemMonitor-indicator-area',
++            child: this._drawingArea,
++            x_expand: true,
++            x_fill: true,
++            y_fill: true,
++            can_focus: true
++        });
++
++        this.actor.connect('clicked', () => {
+             let app = Shell.AppSystem.get_default().lookup_app('gnome-system-monitor.desktop');
+             app.open_new_window(-1);
+-            return true;
+-        });
+ 
+-        this.actor = new St.Bin({
+-            style_class: 'extension-systemMonitor-indicator-area',
+-            reactive: true,
+-            track_hover: true,
+-            x_fill: true,
+-            y_fill: true
++            Main.overview.hide();
++            Main.panel.closeCalendar();
+         });
+-        this.actor.add_actor(this._drawingArea);
+ 
+         this.actor.connect('destroy', this._onDestroy.bind(this));
+ 
+@@ -71,6 +76,7 @@ const Indicator = class {
+         let y = stageY - this.label.get_height() - yOffset;
+ 
+         this.label.set_position(x, y);
++        this.label.get_parent().set_child_above_sibling(this.label, null);
+         Tweener.addTween(this.label, {
+             opacity: 255,
+             time: ITEM_LABEL_SHOW_TIME,
+@@ -98,6 +104,14 @@ const Indicator = class {
+         });
+     }
+ 
++    /* MessageList.Message boilerplate */
++    canClose() {
++        return false;
++    }
++
++    clear() {
++    }
++
+     destroy() {
+         this.actor.destroy();
+     }
+@@ -195,6 +209,7 @@ const Indicator = class {
+         }
+     }
+ };
++Signals.addSignalMethods(Indicator.prototype); // For MessageList.Message compat
+ 
+ const CpuIndicator = class extends Indicator {
+     constructor() {
+@@ -300,11 +315,7 @@ class Extension {
+     }
+ 
+     enable() {
+-        this._box = new St.BoxLayout({
+-            style_class: 'extension-systemMonitor-container',
+-            x_align: Clutter.ActorAlign.START,
+-            x_expand: true
+-        });
++        this._section = new MessageList.MessageListSection(_('System Monitor'));
+         this._indicators = [];
+ 
+         for (let i = 0; i < INDICATORS.length; i++) {
+@@ -313,32 +324,18 @@ class Extension {
+             indicator.actor.connect('notify::hover', () => {
+                 this._onHover(indicator);
+             });
+-            this._box.add_actor(indicator.actor);
++            this._section.addMessage(indicator, false);
+             this._indicators.push(indicator);
+         }
+ 
+-        this._boxHolder = new St.BoxLayout({
+-            x_expand: true,
+-            y_expand: true,
+-            x_align: Clutter.ActorAlign.START,
+-        });
+-        let menuButton = Main.messageTray._messageTrayMenuButton.actor;
+-        Main.messageTray.actor.remove_child(menuButton);
+-        Main.messageTray.actor.add_child(this._boxHolder);
+-
+-        this._boxHolder.add_child(this._box);
+-        this._boxHolder.add_child(menuButton);
++        Main.panel.statusArea.dateMenu._messageList._addSection(this._section);
++        this._section.actor.get_parent().set_child_at_index(this._section.actor, 0);
+     }
+ 
+     disable() {
+         this._indicators.forEach(i => i.destroy());
+ 
+-        let menuButton = Main.messageTray._messageTrayMenuButton.actor;
+-        this._boxHolder.remove_child(menuButton);
+-        Main.messageTray.actor.add_child(menuButton);
+-
+-        this._box.destroy();
+-        this._boxHolder.destroy();
++        Main.panel.statusArea.dateMenu._messageList._removeSection(this._section);
+     }
+ 
+     _onHover(item) {
 diff --git a/extensions/systemMonitor/stylesheet.css b/extensions/systemMonitor/stylesheet.css
 index 13f95ec..978ac12 100644
 --- a/extensions/systemMonitor/stylesheet.css
@@ -662,70 +1209,67 @@ index 13f95ec..978ac12 100644
  
  .extension-systemMonitor-indicator-label {
 -- 
-2.20.1
+2.21.0
 
 
-From a56d2c1c5546b6f1a6bf66f168874860b427bf9f Mon Sep 17 00:00:00 2001
+From f73fe9cfb5f9dbd6647e4eb30a9af0fb7ff79219 Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Florian=20M=C3=BCllner?= <fmuellner@gnome.org>
 Date: Thu, 18 May 2017 16:20:07 +0200
-Subject: [PATCH 3/4] systemMonitor: Handle clicks on section title
+Subject: [PATCH 4/5] systemMonitor: Handle clicks on section title
 
 While on 3.24.x only the event section still has a clickable title,
 it's a generic message list feature in previous versions. It's easy
 enough to support with a small subclass, so use that instead of
 the generic baseclass.
 
-Fixes: #3
+Fixes: https://gitlab.gnome.org/GNOME/gnome-shell-extensions3
 ---
- extensions/systemMonitor/extension.js | 20 +++++++++++++++++++-
- 1 file changed, 19 insertions(+), 1 deletion(-)
+ extensions/systemMonitor/extension.js | 17 ++++++++++++++++-
+ 1 file changed, 16 insertions(+), 1 deletion(-)
 
 diff --git a/extensions/systemMonitor/extension.js b/extensions/systemMonitor/extension.js
-index 1388a1f..9c010d8 100644
+index 0188960..b4d5a9d 100644
 --- a/extensions/systemMonitor/extension.js
 +++ b/extensions/systemMonitor/extension.js
-@@ -303,6 +303,24 @@ const MemoryIndicator = new Lang.Class({
+@@ -303,6 +303,21 @@ const MemoryIndicator = class extends Indicator {
      }
- });
+ };
  
-+const SystemMonitorSection = new Lang.Class({
-+    Name: 'SystemMonitorSection',
-+    Extends: MessageList.MessageListSection,
++class SystemMonitorSection extends MessageList.MessageListSection {
++    constructor() {
++        super(_('System Monitor'));
++    }
 +
-+    _init: function() {
-+        this.parent(_("System Monitor"));
-+    },
-+
-+    _onTitleClicked: function() {
-+        this.parent();
++    _onTitleClicked() {
++        super._onTitleClicked();
 +
 +        let appSys = Shell.AppSystem.get_default();
 +        let app = appSys.lookup_app('gnome-system-monitor.desktop');
 +        if (app)
 +            app.open_new_window(-1);
 +    }
-+});
++}
 +
  const INDICATORS = [CpuIndicator, MemoryIndicator];
  
- const Extension = new Lang.Class({
-@@ -317,7 +335,7 @@ const Extension = new Lang.Class({
-     },
+ class Extension {
+@@ -315,7 +330,7 @@ class Extension {
+     }
  
-     enable: function() {
--	this._section = new MessageList.MessageListSection(_("System Monitor"));
-+	this._section = new SystemMonitorSection();
- 	this._indicators = [ ];
+     enable() {
+-        this._section = new MessageList.MessageListSection(_('System Monitor'));
++        this._section = new SystemMonitorSection();
+         this._indicators = [];
  
- 	for (let i = 0; i < INDICATORS.length; i++) {
+         for (let i = 0; i < INDICATORS.length; i++) {
 -- 
-2.20.1
+2.21.0
 
 
-From 0b22b3fb2f05a098408437d9cd48482fddc24766 Mon Sep 17 00:00:00 2001
+From df76e98d6bbac7dccc86f66e82eac2977fb5ed87 Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Florian=20M=C3=BCllner?= <fmuellner@gnome.org>
 Date: Thu, 18 May 2017 18:00:17 +0200
-Subject: [PATCH 4/4] systemMonitor: Provide classic styling
+Subject: [PATCH 5/5] systemMonitor: Provide classic styling
 
 The indicator tooltips currently don't work out in classic mode
 (dark text on dark background), so provide some mode-specific
@@ -763,5 +1307,5 @@ index 48504f6..b6548b1 100644
 +  extension_data += files('classic.css')
 +endif
 -- 
-2.20.1
+2.21.0
 

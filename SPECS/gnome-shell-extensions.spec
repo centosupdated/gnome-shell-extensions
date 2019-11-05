@@ -5,13 +5,12 @@
 %global pkg_prefix gnome-shell-extension
 
 Name:           gnome-shell-extensions
-Version:        3.28.1
-Release:        8%{?dist}
+Version:        3.32.1
+Release:        10%{?dist}
 Summary:        Modify and extend GNOME Shell functionality and behavior
 
 Group:          User Interface/Desktops
-# The entire source code is GPLv2+ except lib/convenience.js which is BSD
-License:        GPLv2+ and BSD
+License:        GPLv2+
 URL:            http://wiki.gnome.org/Projects/GnomeShell/Extensions
 Source0:        http://ftp.gnome.org/pub/GNOME/sources/%{name}/%{major_version}/%{name}-%{version}.tar.xz
 Source1:        gnome-classic.desktop
@@ -28,24 +27,25 @@ Requires:       gnome-shell >= %{min_gs_version}
 BuildArch:      noarch
 
 Patch0001:         0001-Update-style.patch
-Patch0002:         0001-classic-Shade-panel-in-overview.patch
-Patch0003:         0001-apps-menu-add-logo-icon-to-Applications-menu.patch
-Patch0004:         add-extra-extensions.patch
-Patch0005:         0001-apps-menu-Explicitly-set-label_actor.patch
-Patch0006:         resurrect-system-monitor.patch
-Patch0007:         0001-common-get-rid-of-weird-drop-shadow-nex-to-app-menu.patch
-Patch0008:         0001-Include-top-icons-in-classic-session.patch
+Patch0002:         0001-apps-menu-add-logo-icon-to-Applications-menu.patch
+Patch0003:         add-extra-extensions.patch
+Patch0004:         0001-apps-menu-Explicitly-set-label_actor.patch
+Patch0005:         resurrect-system-monitor.patch
+Patch0006:         0001-Include-top-icons-in-classic-session.patch
+Patch0007:         more-classic-classic-mode.patch
+Patch0008:         0001-apps-menu-Add-missing-chain-up.patch
 
 %description
 GNOME Shell Extensions is a collection of extensions providing additional and
 optional functionality to GNOME Shell.
 
 Enabled extensions:
-  * alternate-tab
   * apps-menu
   * auto-move-windows
   * dash-to-dock
+  * disable-screenshield
   * desktop-icons
+  * horizontal-workspaces
   * drive-menu
   * launch-new-instance
   * native-window-placement
@@ -68,6 +68,7 @@ License:        GPLv2+
 Requires:       gnome-shell >= %{min_gs_version}
 # Dock extension no longer provided by GNOME Shell extensions >= 3.7.1
 Obsoletes:      %{pkg_prefix}-dock < 3.7.1
+Obsoletes:      %{pkg_prefix}-alternate-tab < 3.31.2
 # Alternative-status-menu extension no longer provided by GNOME Shell extensions >= 3.9.5
 Obsoletes:      %{pkg_prefix}-alternative-status-menu < 3.9.5
 # Xrandr-indicator extension no longer provided by GNOME Shell extensions >= 3.9.5
@@ -88,9 +89,9 @@ This package provides common data files shared by various extensions.
 Summary:        GNOME "classic" mode session
 Group:          User Interface/Desktops
 License:        GPLv2+
-Requires:       %{pkg_prefix}-alternate-tab = %{version}-%{release}
 Requires:       %{pkg_prefix}-apps-menu = %{version}-%{release}
 Requires:       %{pkg_prefix}-desktop-icons = %{version}-%{release}
+Requires:       %{pkg_prefix}-horizontal-workspaces = %{version}-%{release}
 Requires:       %{pkg_prefix}-launch-new-instance = %{version}-%{release}
 Requires:       %{pkg_prefix}-places-menu = %{version}-%{release}
 Requires:       %{pkg_prefix}-window-list = %{version}-%{release}
@@ -108,17 +109,6 @@ Obsoletes:      gnome-panel-libs < %{gnome_panel_obsolete_ver}
 %description -n gnome-classic-session
 This package contains the required components for the GNOME Shell "classic"
 mode, which aims to provide a GNOME 2-like user interface.
-
-
-%package -n %{pkg_prefix}-alternate-tab
-Summary:        Classic Alt+Tab behavior for GNOME Shell
-Group:          User Interface/Desktops
-License:        GPLv2+
-Requires:       %{pkg_prefix}-common = %{version}-%{release}
-
-%description -n %{pkg_prefix}-alternate-tab
-This GNOME Shell extension changes Alt+Tab to be window-based instead of
-app-based.
 
 
 %package -n %{pkg_prefix}-apps-menu
@@ -152,6 +142,26 @@ Requires:       %{pkg_prefix}-common = %{version}-%{release}
 
 %description -n %{pkg_prefix}-dash-to-dock
 This GNOME Shell extension makes the dash available outside the activities overview.
+
+
+%package -n %{pkg_prefix}-disable-screenshield
+Summary:        Disable GNOME Shell screen shield if lock is disabled
+Group:          User Interface/Desktops
+License:        GPLv2+
+Requires:       %{pkg_prefix}-common = %{version}-%{release}
+
+%description -n %{pkg_prefix}-disable-screenshield
+This GNOME Shell extension disabled the screen shield if screen locking is disabled.
+
+
+%package -n %{pkg_prefix}-horizontal-workspaces
+Summary:        Desktop icons support for the classic experience
+Group:          User Interface/Desktops
+License:        GPLv3+
+Requires:       %{pkg_prefix}-common = %{version}-%{release}
+
+%description -n %{pkg_prefix}-horizontal-workspaces
+This GNOME Shell extension adds desktop icons support as seen in GNOME 2
 
 
 %package -n %{pkg_prefix}-desktop-icons
@@ -283,6 +293,16 @@ This GNOME Shell extension enables loading a GNOME Shell theme from
 ~/.themes/<name>/gnome-shell/.
 
 
+%package -n %{pkg_prefix}-window-grouper
+Summary:        Keep windows that belong to the same process on the same workspace
+Group:          User Interface/Desktops
+License:        GPLv2+
+Requires:       %{pkg_prefix}-common = %{version}-%{release}
+
+%description -n %{pkg_prefix}-window-grouper
+This GNOME Shell extension keeps windows that belong to the same process on the same workspace.
+
+
 %package -n %{pkg_prefix}-window-list
 Summary:        Display a window list at the bottom of the screen in GNOME Shell
 Group:          User Interface/Desktops
@@ -323,6 +343,7 @@ workspaces.
 %meson -Dextension_set="all" -Dclassic_mode=true
 %meson_build
 
+
 %install
 %meson_install
 
@@ -334,15 +355,12 @@ cp $RPM_BUILD_ROOT%{_datadir}/xsessions/gnome-classic.desktop \
 cp $RPM_SOURCE_DIR/gnome-classic-wayland.desktop $RPM_BUILD_ROOT%{_datadir}/wayland-sessions
 cp $RPM_SOURCE_DIR/gnome-classic.desktop $RPM_BUILD_ROOT%{_datadir}/xsessions
 
-# Drop useless example extension
-rm -r $RPM_BUILD_ROOT%{_datadir}/gnome-shell/extensions/example*/
-rm $RPM_BUILD_ROOT%{_datadir}/glib-2.0/schemas/org.gnome.shell.extensions.example.gschema.xml
-
 %find_lang %{name}
 
 
 %files -n %{pkg_prefix}-common -f %{name}.lang
-%doc COPYING NEWS README.md
+%doc NEWS README.md
+%license COPYING
 
 
 %files -n gnome-classic-session
@@ -353,11 +371,7 @@ rm $RPM_BUILD_ROOT%{_datadir}/glib-2.0/schemas/org.gnome.shell.extensions.exampl
 %{_datadir}/gnome-shell/theme/gnome-classic.css
 %{_datadir}/xsessions/gnome-classic.desktop
 %{_datadir}/wayland-sessions/gnome-classic-wayland.desktop
-%{_datadir}/glib-2.0/schemas/org.gnome.shell.extensions.classic-overrides.gschema.xml
-
-%files -n %{pkg_prefix}-alternate-tab
-%{_datadir}/gnome-shell/extensions/alternate-tab*/
-
+%{_datadir}/glib-2.0/schemas/00_org.gnome.shell.extensions.classic.gschema.override
 
 %files -n %{pkg_prefix}-apps-menu
 %{_datadir}/gnome-shell/extensions/apps-menu*/
@@ -371,6 +385,14 @@ rm $RPM_BUILD_ROOT%{_datadir}/glib-2.0/schemas/org.gnome.shell.extensions.exampl
 %files -n %{pkg_prefix}-dash-to-dock
 %{_datadir}/glib-2.0/schemas/org.gnome.shell.extensions.dash-to-dock.gschema.xml
 %{_datadir}/gnome-shell/extensions/dash-to-dock*/
+
+
+%files -n %{pkg_prefix}-disable-screenshield
+%{_datadir}/gnome-shell/extensions/disable-screenshield*/
+
+
+%files -n %{pkg_prefix}-horizontal-workspaces
+%{_datadir}/gnome-shell/extensions/horizontal-workspaces*/
 
 
 %files -n %{pkg_prefix}-desktop-icons
@@ -426,6 +448,11 @@ rm $RPM_BUILD_ROOT%{_datadir}/glib-2.0/schemas/org.gnome.shell.extensions.exampl
 %{_datadir}/gnome-shell/extensions/user-theme*/
 
 
+%files -n %{pkg_prefix}-window-grouper
+%{_datadir}/gnome-shell/extensions/window-grouper*/
+%{_datadir}/glib-2.0/schemas/org.gnome.shell.extensions.window-grouper.gschema.xml
+
+
 %files -n %{pkg_prefix}-window-list
 %{_datadir}/gnome-shell/extensions/window-list*/
 %{_datadir}/glib-2.0/schemas/org.gnome.shell.extensions.window-list.gschema.xml
@@ -440,6 +467,57 @@ rm $RPM_BUILD_ROOT%{_datadir}/glib-2.0/schemas/org.gnome.shell.extensions.exampl
 
 
 %changelog
+* Wed Jul 24 2019 Florian Müllner <fmuellner@redhat.com> - 3.32.1-10
+- Drop obsolete downstream style patch
+- Keep classic notification styling
+  Related: #1731372
+
+* Thu Jul 18 2019 Florian Müllner <fmuellner@redhat.com> - 3.32.1-9
+- Backport classic style improvements
+  Resolves: #1726093
+
+* Thu Jul 04 2019 Florian Müllner <fmuellner@redhat.com> - 3.32.1-8
+- Allow closing window picker with Escape
+  Resolves: #1725854
+
+* Sat Jun 29 2019 Florian Müllner <fmuellner@redhat.com> - 3.32-1-7
+- Add window thumbnails to workspace switcher
+  Resolves: #1723467
+- Fix apps-menu not disabling itself entirely
+  Resolves: #1722047
+
+* Tue Jun 25 2019 Florian Müllner <fmuellner@redhat.com> - 3.32-1-6
+- Fix new classic mode issues:
+  - stray signal handler with overlay key
+    Resolves: #1722844
+  - improve DND support:
+    + don't consider regular windows
+      (it doesn't work well, and GNOME 2 didn't support it either)
+    + indicate that workspace thumbs are drop targets
+   Related: #1704360
+
+* Tue Jun 18 2019 Florian Müllner <fmuellner@redhat.com> - 3.32.1-5
+- Small refinements after design feedback:
+  - use default icon size in picker button to avoid blurriness
+  - use <super> shortcut to open window picker
+  Resolves: #1721195
+
+* Tue Jun 18 2019 Florian Müllner <fmuellner@redhat.com> - 3.32.1-4
+- Don't add apps-menu logo when activities button is present
+  Resolves: #1721195
+
+* Wed Jun 12 2019 Florian Müllner <fmuellner@redhat.com> - 3.32.1-3
+- Make classic mode more classic
+  Resolves: #1704360
+
+* Fri May 31 2019 Florian Müllner <fmuellner@redhat.com> - 3.32.1-2
+- Fix top-icons sizing issue
+  Resolves: #1715765
+
+* Thu May 23 2019 Florian Müllner <fmuellner@redhat.com> - 3.32.1-1
+- Update to 3.32.1
+  Resolves: #1713453
+
 * Mon Feb 11 2019 Florian Müllner <fmuellner@redhat.com> - 3.28.1-8
 - Update desktop-icons extension to 19.01
   Resolves: #1666739
