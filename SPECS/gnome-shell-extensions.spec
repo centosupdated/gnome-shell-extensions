@@ -6,7 +6,7 @@
 
 Name:           gnome-shell-extensions
 Version:        3.32.1
-Release:        5%{?dist}
+Release:        10%{?dist}
 Summary:        Modify and extend GNOME Shell functionality and behavior
 
 Group:          User Interface/Desktops
@@ -27,13 +27,13 @@ Requires:       gnome-shell >= %{min_gs_version}
 BuildArch:      noarch
 
 Patch0001:         0001-Update-style.patch
-Patch0002:         0001-classic-Shade-panel-in-overview.patch
-Patch0003:         0001-apps-menu-add-logo-icon-to-Applications-menu.patch
-Patch0004:         add-extra-extensions.patch
-Patch0005:         0001-apps-menu-Explicitly-set-label_actor.patch
-Patch0006:         resurrect-system-monitor.patch
-Patch0007:         0001-Include-top-icons-in-classic-session.patch
-Patch0008:         more-classic-classic-mode.patch
+Patch0002:         0001-apps-menu-add-logo-icon-to-Applications-menu.patch
+Patch0003:         add-extra-extensions.patch
+Patch0004:         0001-apps-menu-Explicitly-set-label_actor.patch
+Patch0005:         resurrect-system-monitor.patch
+Patch0006:         0001-Include-top-icons-in-classic-session.patch
+Patch0007:         more-classic-classic-mode.patch
+Patch0008:         0001-apps-menu-Add-missing-chain-up.patch
 
 %description
 GNOME Shell Extensions is a collection of extensions providing additional and
@@ -467,6 +467,35 @@ cp $RPM_SOURCE_DIR/gnome-classic.desktop $RPM_BUILD_ROOT%{_datadir}/xsessions
 
 
 %changelog
+* Wed Jul 24 2019 Florian Müllner <fmuellner@redhat.com> - 3.32.1-10
+- Drop obsolete downstream style patch
+- Keep classic notification styling
+  Related: #1731372
+
+* Thu Jul 18 2019 Florian Müllner <fmuellner@redhat.com> - 3.32.1-9
+- Backport classic style improvements
+  Resolves: #1726093
+
+* Thu Jul 04 2019 Florian Müllner <fmuellner@redhat.com> - 3.32.1-8
+- Allow closing window picker with Escape
+  Resolves: #1725854
+
+* Sat Jun 29 2019 Florian Müllner <fmuellner@redhat.com> - 3.32-1-7
+- Add window thumbnails to workspace switcher
+  Resolves: #1723467
+- Fix apps-menu not disabling itself entirely
+  Resolves: #1722047
+
+* Tue Jun 25 2019 Florian Müllner <fmuellner@redhat.com> - 3.32-1-6
+- Fix new classic mode issues:
+  - stray signal handler with overlay key
+    Resolves: #1722844
+  - improve DND support:
+    + don't consider regular windows
+      (it doesn't work well, and GNOME 2 didn't support it either)
+    + indicate that workspace thumbs are drop targets
+   Related: #1704360
+
 * Tue Jun 18 2019 Florian Müllner <fmuellner@redhat.com> - 3.32.1-5
 - Small refinements after design feedback:
   - use default icon size in picker button to avoid blurriness
