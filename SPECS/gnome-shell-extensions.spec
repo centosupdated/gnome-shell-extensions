@@ -6,7 +6,7 @@
 
 Name:           gnome-shell-extensions
 Version:        3.28.1
-Release:        7%{?dist}
+Release:        11%{?dist}
 Summary:        Modify and extend GNOME Shell functionality and behavior
 
 Group:          User Interface/Desktops
@@ -27,14 +27,17 @@ Requires:       gnome-shell >= %{min_gs_version}
 BuildArch:      noarch
 
 Patch1: 0001-Update-style.patch
-Patch2: 0001-classic-Shade-panel-in-overview.patch
-Patch3: 0001-apps-menu-add-logo-icon-to-Applications-menu.patch
+Patch2: 0001-apps-menu-add-logo-icon-to-Applications-menu.patch
 Patch4: add-extra-extensions.patch
 Patch5: 0001-apps-menu-Explicitly-set-label_actor.patch
 Patch6: resurrect-system-monitor.patch
 Patch7: 0001-data-drop-app-icon-styling.patch
 Patch11: 0001-Include-top-icons-in-classic-session.patch
 Patch12: 0001-window-list-drop-button-grab-when-leaving-button.patch
+Patch13: 0001-Add-extra-osk-keys-extension.patch
+Patch14: more-classic-classic-mode.patch
+Patch15: 0001-window-list-workspace-indicator-Set-reactiveness-of-.patch
+Patch16: 0001-A-couple-of-more-backport-fixes.patch
 
 Patch99: 0001-Revert-data-Remove-nautilus-classic.patch
 
@@ -47,6 +50,7 @@ Enabled extensions:
   * apps-menu
   * auto-move-windows
   * drive-menu
+  * horizontal-workspaces
   * launch-new-instance
   * native-window-placement
   * places-menu
@@ -87,6 +91,7 @@ Group:          User Interface/Desktops
 License:        GPLv2+
 Requires:       %{pkg_prefix}-alternate-tab = %{version}-%{release}
 Requires:       %{pkg_prefix}-apps-menu = %{version}-%{release}
+Requires:       %{pkg_prefix}-horizontal-workspaces = %{version}-%{release}
 Requires:       %{pkg_prefix}-launch-new-instance = %{version}-%{release}
 Requires:       %{pkg_prefix}-places-menu = %{version}-%{release}
 Requires:       %{pkg_prefix}-top-icons = %{version}-%{release}
@@ -170,6 +175,27 @@ Requires:       %{pkg_prefix}-common = %{version}-%{release}
 %description -n %{pkg_prefix}-drive-menu
 This GNOME Shell extension provides a panel status menu for accessing and
 unmounting removable devices.
+
+
+%package -n %{pkg_prefix}-extra-osk-keys
+Summary:        Extra Onscreen Keyboard Keys
+Group:          User Interface/Desktops
+License:        GPLv2+
+Requires:       %{pkg_prefix}-common = %{version}-%{release}
+
+%description -n %{pkg_prefix}-extra-osk-keys
+Adds extra keys to gnome-shell onscreen keyboard.
+
+
+%package -n %{pkg_prefix}-horizontal-workspaces
+Summary:        Arrange workspaces in GNOME Shell in a single row
+Group:          User Interface/Desktops
+License:        GPLv2+
+Requires:       %{pkg_prefix}-common = %{version}-%{release}
+
+%description  -n %{pkg_prefix}-horizontal-workspaces
+This GNOME Shell extension changes the workspace layout from a single column
+to a single row.
 
 
 %package -n %{pkg_prefix}-launch-new-instance
@@ -387,6 +413,14 @@ rm $RPM_BUILD_ROOT%{_datadir}/glib-2.0/schemas/org.gnome.shell.extensions.exampl
 %{_datadir}/gnome-shell/extensions/drive-menu*/
 
 
+%files -n %{pkg_prefix}-extra-osk-keys
+%{_datadir}/gnome-shell/extensions/extra-osk-keys*/
+
+
+%files -n %{pkg_prefix}-horizontal-workspaces
+%{_datadir}/gnome-shell/extensions/horizontal-workspaces*/
+
+
 %files -n %{pkg_prefix}-launch-new-instance
 %{_datadir}/gnome-shell/extensions/launch-new-instance*/
 
@@ -528,6 +562,22 @@ fi
 
 
 %changelog
+* Fri Dec 06 2019 Jonas Ådahl <jadahl@redhat.com> - 3.28.1-11
+- A couple of fixes to the classic backports
+  Resolves: #1778270
+
+* Wed Sep 25 2019 Jonas Ådahl <jadahl@redhat.com> - 3.28.1-10
+- Fix unwanted appearance of workspace switcher menu
+  Resolves: #1752357
+
+* Sun Aug 25 2019 Florian Müllner <fmuellner@redhat.com> - 3.28.1-9
+- Make classic mode more classic
+  Resolves: #1720286
+
+* Fri Aug 09 2019 Carlos Garnacho <cgarnach@redhat.com> - 3.28.1-8
+- Add extra-osk-keys extension
+  Resolves: #1702417
+
 * Tue Mar 26 2019 Florian Müllner <fmuellner@redhat.com> - 3.28.1-7
 - Add window-grouper extension
   Resolves: #1355845

@@ -8,10 +8,20 @@ Subject: [PATCH] Update style
  1 file changed, 17 insertions(+), 2 deletions(-)
 
 diff --git a/data/gnome-shell-sass/_common.scss b/data/gnome-shell-sass/_common.scss
-index 2f05098df..de3a9cdbc 100644
+index f83b0d8..ac493ff 100644
 --- a/data/gnome-shell-sass/_common.scss
 +++ b/data/gnome-shell-sass/_common.scss
-@@ -776,6 +776,11 @@ StScrollBar {
+@@ -683,7 +683,8 @@ StScrollBar {
+     spacing: 8px;
+   }
+ 
+-  .ws-switcher-active-up, .ws-switcher-active-down {
++  .ws-switcher-active-up, .ws-switcher-active-down,
++  .ws-switcher-active-left, .ws-switcher-active-right {
+     height: 50px;
+     background-color: $selected_bg_color;
+     color: $selected_fg_color;
+@@ -776,6 +777,11 @@ StScrollBar {
        //dimensions of the icon are hardcoded
      }
  
@@ -23,7 +33,16 @@ index 2f05098df..de3a9cdbc 100644
      .system-status-icon,
      .app-menu-icon > StIcon,
      .popup-menu-arrow {
-@@ -1397,6 +1402,14 @@ StScrollBar {
+@@ -1111,7 +1117,7 @@ StScrollBar {
+   .aggregate-menu {
+     min-width: 21em;
+     .popup-menu-icon { padding: 0 4px; }
+-    .popup-sub-menu .popup-menu-item :first-child {
++    .popup-sub-menu .popup-menu-item > :first-child {
+       &:ltr { /* 12px spacing + 2*4px padding */
+               padding-left: 20px; margin-left: 1.09em; }
+       &:rtl { /* 12px spacing + 2*4px padding */
+@@ -1397,6 +1403,14 @@ StScrollBar {
  
    }
  
@@ -38,7 +57,7 @@ index 2f05098df..de3a9cdbc 100644
    .app-well-app-running-dot { //running apps indicator
      width: 10px; height: 3px;
      background-color: $selected_bg_color;
-@@ -1769,7 +1782,12 @@ StScrollBar {
+@@ -1769,7 +1783,12 @@ StScrollBar {
    .login-dialog-banner { color: darken($osd_fg_color,10%); }
    .login-dialog-button-box { spacing: 5px; }
    .login-dialog-message-warning { color: $warning_color; }
@@ -52,7 +71,7 @@ index 2f05098df..de3a9cdbc 100644
    .login-dialog-user-selection-box { padding: 100px 0px; }
    .login-dialog-not-listed-label {
      padding-left: 2px;
-@@ -1825,6 +1843,10 @@ StScrollBar {
+@@ -1825,6 +1844,10 @@ StScrollBar {
        padding-bottom: 12px;
        spacing: 8px;
        width: 23em;
@@ -63,3 +82,6 @@ index 2f05098df..de3a9cdbc 100644
    }
  
    .login-dialog-prompt-label {
+-- 
+2.21.0
+
