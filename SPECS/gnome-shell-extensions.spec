@@ -6,7 +6,7 @@
 
 Name:           gnome-shell-extensions
 Version:        3.28.1
-Release:        10%{?dist}
+Release:        12%{?dist}
 Summary:        Modify and extend GNOME Shell functionality and behavior
 
 Group:          User Interface/Desktops
@@ -561,6 +561,14 @@ fi
 
 
 %changelog
+* Mon Apr 20 2020 Florian Müllner <fmuellner@redhat.com> - 3.28.1-12
+- Drop faulty patch from backport
+  Resolves: #1782102
+
+* Fri Dec 06 2019 Jonas Ådahl <jadahl@redhat.com> - 3.28.1-11
+- A couple of fixes to the classic backports
+  Resolves: #1778270
+
 * Wed Sep 25 2019 Jonas Ådahl <jadahl@redhat.com> - 3.28.1-10
 - Fix unwanted appearance of workspace switcher menu
   Resolves: #1752357
