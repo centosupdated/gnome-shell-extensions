@@ -6,7 +6,7 @@
 
 Name:           gnome-shell-extensions
 Version:        3.28.1
-Release:        11%{?dist}
+Release:        12%{?dist}
 Summary:        Modify and extend GNOME Shell functionality and behavior
 
 Group:          User Interface/Desktops
@@ -562,6 +562,10 @@ fi
 
 
 %changelog
+* Wed Jul 20 2020 Florian Müllner <fmuellner@redhat.com> - 3.28.1-12
+- Fix workspace switch in window-list outside GNOME Classic
+  Resolves: #1858717
+
 * Fri Dec 06 2019 Jonas Ådahl <jadahl@redhat.com> - 3.28.1-11
 - A couple of fixes to the classic backports
   Resolves: #1778270
