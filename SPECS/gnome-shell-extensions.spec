@@ -6,7 +6,7 @@
 
 Name:           gnome-shell-extensions
 Version:        3.28.1
-Release:        12%{?dist}
+Release:        14%{?dist}
 Summary:        Modify and extend GNOME Shell functionality and behavior
 
 Group:          User Interface/Desktops
@@ -37,7 +37,9 @@ Patch12: 0001-window-list-drop-button-grab-when-leaving-button.patch
 Patch13: 0001-Add-extra-osk-keys-extension.patch
 Patch14: more-classic-classic-mode.patch
 Patch15: 0001-window-list-workspace-indicator-Set-reactiveness-of-.patch
-Patch16: 0001-A-couple-of-more-backport-fixes.patch
+Patch16: 0001-dashToDock-Handle-no-overview-case.patch
+Patch17: 0001-window-list-Invalid-current-mode-selected-in-Prefere.patch
+Patch18: top-icons-accel-name.patch
 
 Patch99: 0001-Revert-data-Remove-nautilus-classic.patch
 
@@ -562,9 +564,21 @@ fi
 
 
 %changelog
-* Wed Jul 20 2020 Florian Müllner <fmuellner@redhat.com> - 3.28.1-12
+* Wed Jun 17 2020 Florian Müllner <fmuellner@redhat.com> - 3.28.1-14
 - Fix workspace switch in window-list outside GNOME Classic
-  Resolves: #1858717
+  Resolves: #1848058
+
+* Tue May 26 2020 Florian Müllner <fmuellner@redhat.com> - 3.28.1-13
+- Adjust dash-to-dock for classic backports
+  Resolves: #1805920
+- Fix inconsistent state in window-list prefs dialog
+  Resolves: #1613835
+- Add accessible name to status icons
+  Resolves: #1600999
+
+* Mon Apr 20 2020 Florian Müllner <fmuellner@redhat.com> - 3.28.1-12
+- Drop faulty patch from backport
+  Resolves: #1782102
 
 * Fri Dec 06 2019 Jonas Ådahl <jadahl@redhat.com> - 3.28.1-11
 - A couple of fixes to the classic backports
