@@ -6,7 +6,7 @@
 
 Name:           gnome-shell-extensions
 Version:        3.28.1
-Release:        14%{?dist}
+Release:        16%{?dist}
 Summary:        Modify and extend GNOME Shell functionality and behavior
 
 Group:          User Interface/Desktops
@@ -40,6 +40,8 @@ Patch15: 0001-window-list-workspace-indicator-Set-reactiveness-of-.patch
 Patch16: 0001-dashToDock-Handle-no-overview-case.patch
 Patch17: 0001-window-list-Invalid-current-mode-selected-in-Prefere.patch
 Patch18: top-icons-accel-name.patch
+Patch19: add-workspace-tooltips.patch
+Patch20: 0001-window-list-Leave-fake-overview-when-destroyed.patch
 
 Patch99: 0001-Revert-data-Remove-nautilus-classic.patch
 
@@ -564,6 +566,14 @@ fi
 
 
 %changelog
+* Tue Jan 26 2021 Florian Müllner <fmuellner@redhat.com> - 3.28.1-16
+- Fix stuck window picker after screen lock
+  Resolves: #1904371
+
+* Wed Jan 20 2021 Florian Müllner <fmuellner@redhat.com> - 3.28.1-15
+- Add workspace tooltips to workspace-indicator/window-list
+  Resolves: #1901624
+
 * Wed Jun 17 2020 Florian Müllner <fmuellner@redhat.com> - 3.28.1-14
 - Fix workspace switch in window-list outside GNOME Classic
   Resolves: #1848058
