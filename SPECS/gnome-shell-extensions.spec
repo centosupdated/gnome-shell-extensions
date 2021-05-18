@@ -6,7 +6,7 @@
 
 Name:           gnome-shell-extensions
 Version:        3.32.1
-Release:        11%{?dist}
+Release:        14%{?dist}
 Summary:        Modify and extend GNOME Shell functionality and behavior
 
 Group:          User Interface/Desktops
@@ -36,6 +36,9 @@ Patch0007:         more-classic-classic-mode.patch
 Patch0008:         0001-apps-menu-Add-missing-chain-up.patch
 Patch0009:         0001-dashToDock-Handle-no-overview-case.patch
 Patch0010:         0001-window-list-Invalid-current-mode-selected-in-Prefere.patch
+Patch0011:         0001-Update-desktop-icons-gettext-domain.patch
+Patch0012:         0001-desktop-icons-Update-Japanese-translation.patch
+Patch0013:         0001-fileItem-Ignore-double-click-distance-clicking-on-it.patch
 
 %description
 GNOME Shell Extensions is a collection of extensions providing additional and
@@ -469,6 +472,18 @@ cp $RPM_SOURCE_DIR/gnome-classic.desktop $RPM_BUILD_ROOT%{_datadir}/xsessions
 
 
 %changelog
+* Wed Jan 27 2021 Carlos Garnacho <cgarnach@redhat.com> - 3.32.1-14
+- Use same logic than Nautilus for double click/tap in desktop-icons extension
+  Resolves: #1842229
+
+* Wed Jan 27 2021 Florian Müllner <fmuellner@redhat.com> - 3.32.1-13
+- Update Japanese translation
+  Related: #1865718
+
+* Sat Oct 24 2020 Florian Müllner <fmuellner@redhat.com> - 3.32.1-12
+- Adjust gettext locale in desktop-icons extension
+  Resolves: #1865718
+
 * Thu Apr 30 2020 Florian Müllner <fmuellner@redhat.com> - 3.32.1-11
 - Adjust dash-to-dock for classic backports
   Resolves: #1805929
