@@ -6,7 +6,7 @@
 
 Name:           gnome-shell-extensions
 Version:        3.32.1
-Release:        14%{?dist}
+Release:        15%{?dist}
 Summary:        Modify and extend GNOME Shell functionality and behavior
 
 Group:          User Interface/Desktops
@@ -39,6 +39,8 @@ Patch0010:         0001-window-list-Invalid-current-mode-selected-in-Prefere.pat
 Patch0011:         0001-Update-desktop-icons-gettext-domain.patch
 Patch0012:         0001-desktop-icons-Update-Japanese-translation.patch
 Patch0013:         0001-fileItem-Ignore-double-click-distance-clicking-on-it.patch
+Patch0014:         0001-window-list-Leave-fake-overview-when-destroyed.patch
+Patch0015:         add-workspace-tooltips.patch
 
 %description
 GNOME Shell Extensions is a collection of extensions providing additional and
@@ -472,6 +474,12 @@ cp $RPM_SOURCE_DIR/gnome-classic.desktop $RPM_BUILD_ROOT%{_datadir}/xsessions
 
 
 %changelog
+* Tue Apr 13 2021 Florian Müllner <fmuellner@redhat.com> - 3.32.1-15
+- Fix stuck window picker after screen lock
+  Resolves: #1905000
+- Add tooltips to workspace previews
+  Resolves: #1894613
+
 * Wed Jan 27 2021 Carlos Garnacho <cgarnach@redhat.com> - 3.32.1-14
 - Use same logic than Nautilus for double click/tap in desktop-icons extension
   Resolves: #1842229
