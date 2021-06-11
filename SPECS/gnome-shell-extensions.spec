@@ -6,7 +6,7 @@
 
 Name:           gnome-shell-extensions
 Version:        3.32.1
-Release:        15%{?dist}
+Release:        19%{?dist}
 Summary:        Modify and extend GNOME Shell functionality and behavior
 
 Group:          User Interface/Desktops
@@ -41,6 +41,10 @@ Patch0012:         0001-desktop-icons-Update-Japanese-translation.patch
 Patch0013:         0001-fileItem-Ignore-double-click-distance-clicking-on-it.patch
 Patch0014:         0001-window-list-Leave-fake-overview-when-destroyed.patch
 Patch0015:         add-workspace-tooltips.patch
+Patch0016:         0001-general-launch-only-executable-files.patch
+Patch0017:         desktop-icons-touch-support.patch
+Patch0018:         0001-Add-gesture-inhibitor-extension.patch
+Patch0019:         0001-top-icons-Don-t-use-wm_class-as-role.patch
 
 %description
 GNOME Shell Extensions is a collection of extensions providing additional and
@@ -52,6 +56,7 @@ Enabled extensions:
   * dash-to-dock
   * disable-screenshield
   * desktop-icons
+  * gesture-inhibitor
   * horizontal-workspaces
   * drive-menu
   * launch-new-instance
@@ -190,6 +195,16 @@ Requires:       %{pkg_prefix}-common = %{version}-%{release}
 %description -n %{pkg_prefix}-drive-menu
 This GNOME Shell extension provides a panel status menu for accessing and
 unmounting removable devices.
+
+
+%package -n %{pkg_prefix}-gesture-inhibitor
+Summary:        Gesture inhibitor
+Group:          User Interface/Desktops
+License:        GPLv2+
+Requires:       %{pkg_prefix}-common = %{version}-%{release}
+
+%description -n %{pkg_prefix}-gesture-inhibitor
+This GNOME Shell extension allows disabling the default desktop gestures.
 
 
 %package -n %{pkg_prefix}-launch-new-instance
@@ -411,6 +426,11 @@ cp $RPM_SOURCE_DIR/gnome-classic.desktop $RPM_BUILD_ROOT%{_datadir}/xsessions
 %{_datadir}/gnome-shell/extensions/drive-menu*/
 
 
+%files -n %{pkg_prefix}-gesture-inhibitor
+%{_datadir}/glib-2.0/schemas/org.gnome.shell.extensions.gesture-inhibitor.gschema.xml
+%{_datadir}/gnome-shell/extensions/gesture-inhibitor*/
+
+
 %files -n %{pkg_prefix}-launch-new-instance
 %{_datadir}/gnome-shell/extensions/launch-new-instance*/
 
@@ -474,6 +494,22 @@ cp $RPM_SOURCE_DIR/gnome-classic.desktop $RPM_BUILD_ROOT%{_datadir}/xsessions
 
 
 %changelog
+* Wed Jun 02 2021 Florian Müllner <fmuellner@redhat.com> - 3.32.1-19
+- Don't use status icon wm_class as top bar role
+  Resolves: #1897932
+
+* Tue Jun 01 2021 Carlos Garnacho <cgarnach@redhat.com> - 3.32.1-18
+- Add gesture-inhibitor extension
+  Resolves: #1854679
+
+* Tue Jun 01 2021 Carlos Garnacho <cgarnach@redhat.com> - 3.32.1-17
+- Handle touchscreens on Wayland in the desktop-icons extension
+  Resolves: #1924725
+
+* Mon May 31 2021 Florian Müllner <fmuellner@redhat.com> - 3.32.1-16
+- Fix opening files with (wrongly) set executable bit
+  Resolves: #1813727
+
 * Tue Apr 13 2021 Florian Müllner <fmuellner@redhat.com> - 3.32.1-15
 - Fix stuck window picker after screen lock
   Resolves: #1905000
