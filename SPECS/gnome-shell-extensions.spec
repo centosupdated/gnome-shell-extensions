@@ -6,7 +6,7 @@
 
 Name:           gnome-shell-extensions
 Version:        3.28.1
-Release:        16%{?dist}
+Release:        17%{?dist}
 Summary:        Modify and extend GNOME Shell functionality and behavior
 
 Group:          User Interface/Desktops
@@ -42,6 +42,7 @@ Patch17: 0001-window-list-Invalid-current-mode-selected-in-Prefere.patch
 Patch18: top-icons-accel-name.patch
 Patch19: add-workspace-tooltips.patch
 Patch20: 0001-window-list-Leave-fake-overview-when-destroyed.patch
+Patch21: 0001-css-Override-lg-foreground-color.patch
 
 Patch99: 0001-Revert-data-Remove-nautilus-classic.patch
 
@@ -566,6 +567,10 @@ fi
 
 
 %changelog
+* Thu Apr 15 2021 Florian Müllner <fmuellner@redhat.com> - 3.28.1-17
+- Override lg foreground color
+  Resolves: #1875419
+
 * Tue Jan 26 2021 Florian Müllner <fmuellner@redhat.com> - 3.28.1-16
 - Fix stuck window picker after screen lock
   Resolves: #1904371

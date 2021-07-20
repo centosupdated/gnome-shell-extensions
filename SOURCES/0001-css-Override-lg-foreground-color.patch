@@ -1,0 +1,28 @@
+From e1986e03ae48da3680e490363edeb3036ec03432 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Florian=20M=C3=BCllner?= <fmuellner@gnome.org>
+Date: Thu, 15 Apr 2021 17:26:49 +0200
+Subject: [PATCH] css: Override lg foreground color
+
+Its background is always dark (even in Classic), so make sure the
+foreground color matches that.
+---
+ data/gnome-shell-sass | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+Submodule data/gnome-shell-sass 5b58b65..4462844:
+diff --git a/data/gnome-shell-sass/_common.scss b/data/gnome-shell-sass/_common.scss
+index ac493ff..3cc8148 100644
+--- a/data/gnome-shell-sass/_common.scss
++++ b/data/gnome-shell-sass/_common.scss
+@@ -1955,6 +1955,8 @@ StScrollBar {
+   padding: 4px;
+   border: 2px solid grey;
+   border-radius: 4px;
++  color: $osd_fg_color;
++
+   & > #Toolbar {
+     border: 1px solid grey;
+     border-radius: 4px;
+-- 
+2.31.1
+
