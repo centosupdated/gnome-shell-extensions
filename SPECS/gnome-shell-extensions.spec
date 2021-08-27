@@ -6,7 +6,7 @@
 
 Name:           gnome-shell-extensions
 Version:        3.32.1
-Release:        19%{?dist}
+Release:        20%{?dist}
 Summary:        Modify and extend GNOME Shell functionality and behavior
 
 Group:          User Interface/Desktops
@@ -45,6 +45,7 @@ Patch0016:         0001-general-launch-only-executable-files.patch
 Patch0017:         desktop-icons-touch-support.patch
 Patch0018:         0001-Add-gesture-inhibitor-extension.patch
 Patch0019:         0001-top-icons-Don-t-use-wm_class-as-role.patch
+Patch0020:         0001-heads-up-display-Add-extension-for-showing-persisten.patch
 
 %description
 GNOME Shell Extensions is a collection of extensions providing additional and
@@ -57,6 +58,7 @@ Enabled extensions:
   * disable-screenshield
   * desktop-icons
   * gesture-inhibitor
+  * heads-up-display
   * horizontal-workspaces
   * drive-menu
   * launch-new-instance
@@ -164,6 +166,17 @@ Requires:       %{pkg_prefix}-common = %{version}-%{release}
 
 %description -n %{pkg_prefix}-disable-screenshield
 This GNOME Shell extension disabled the screen shield if screen locking is disabled.
+
+
+%package -n %{pkg_prefix}-heads-up-display
+Summary:        Display persistent on-screen message
+Group:          User Interface/Desktops
+License:        GPLv3+
+Requires:       %{pkg_prefix}-common = %{version}-%{release}
+
+%description -n %{pkg_prefix}-heads-up-display
+This GNOME Shell extension displays a persistent message in the top middle of the screen.
+This message can appear on the login screen, lock screen, or regular user session.
 
 
 %package -n %{pkg_prefix}-horizontal-workspaces
@@ -413,6 +426,11 @@ cp $RPM_SOURCE_DIR/gnome-classic.desktop $RPM_BUILD_ROOT%{_datadir}/xsessions
 %{_datadir}/gnome-shell/extensions/disable-screenshield*/
 
 
+%files -n %{pkg_prefix}-heads-up-display
+%{_datadir}/glib-2.0/schemas/org.gnome.shell.extensions.heads-up-display.gschema.xml
+%{_datadir}/gnome-shell/extensions/heads-up-display*/
+
+
 %files -n %{pkg_prefix}-horizontal-workspaces
 %{_datadir}/gnome-shell/extensions/horizontal-workspaces*/
 
@@ -494,6 +512,10 @@ cp $RPM_SOURCE_DIR/gnome-classic.desktop $RPM_BUILD_ROOT%{_datadir}/xsessions
 
 
 %changelog
+* Thu Aug 26 2021 Ray Strode <rstrode@redhat.com> - 3.32.1-20
+- Add extension for displaying heads up message
+  Related: #1651378
+
 * Wed Jun 02 2021 Florian Müllner <fmuellner@redhat.com> - 3.32.1-19
 - Don't use status icon wm_class as top bar role
   Resolves: #1897932
