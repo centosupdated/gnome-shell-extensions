@@ -1,4 +1,4 @@
-From 7a6819443c896ce288e420cb9bfebebaade61fdb Mon Sep 17 00:00:00 2001
+From 2a498fef3ec02d834346b545aeacba0a6224494e Mon Sep 17 00:00:00 2001
 From: rpm-build <rpm-build>
 Date: Thu, 28 Jan 2021 00:06:12 +0100
 Subject: [PATCH] Add gesture-inhibitor extension
@@ -20,7 +20,7 @@ This extension may disable default GNOME Shell gestures.
 
 diff --git a/extensions/gesture-inhibitor/extension.js b/extensions/gesture-inhibitor/extension.js
 new file mode 100644
-index 0000000..e74ede2
+index 00000000..e74ede2f
 --- /dev/null
 +++ b/extensions/gesture-inhibitor/extension.js
 @@ -0,0 +1,75 @@
@@ -101,7 +101,7 @@ index 0000000..e74ede2
 +}
 diff --git a/extensions/gesture-inhibitor/meson.build b/extensions/gesture-inhibitor/meson.build
 new file mode 100644
-index 0000000..fdad5cc
+index 00000000..fdad5cc8
 --- /dev/null
 +++ b/extensions/gesture-inhibitor/meson.build
 @@ -0,0 +1,8 @@
@@ -115,7 +115,7 @@ index 0000000..fdad5cc
 +extension_schemas += files(metadata_conf.get('gschemaname') + '.gschema.xml')
 diff --git a/extensions/gesture-inhibitor/metadata.json.in b/extensions/gesture-inhibitor/metadata.json.in
 new file mode 100644
-index 0000000..37d6a11
+index 00000000..37d6a117
 --- /dev/null
 +++ b/extensions/gesture-inhibitor/metadata.json.in
 @@ -0,0 +1,12 @@
@@ -133,7 +133,7 @@ index 0000000..37d6a11
 +
 diff --git a/extensions/gesture-inhibitor/org.gnome.shell.extensions.gesture-inhibitor.gschema.xml b/extensions/gesture-inhibitor/org.gnome.shell.extensions.gesture-inhibitor.gschema.xml
 new file mode 100644
-index 0000000..1d67dcc
+index 00000000..1d67dcc0
 --- /dev/null
 +++ b/extensions/gesture-inhibitor/org.gnome.shell.extensions.gesture-inhibitor.gschema.xml
 @@ -0,0 +1,25 @@
@@ -164,23 +164,23 @@ index 0000000..1d67dcc
 +
 diff --git a/extensions/gesture-inhibitor/stylesheet.css b/extensions/gesture-inhibitor/stylesheet.css
 new file mode 100644
-index 0000000..37b93f2
+index 00000000..37b93f21
 --- /dev/null
 +++ b/extensions/gesture-inhibitor/stylesheet.css
 @@ -0,0 +1 @@
 +/* Add your custom extension styling here */
 diff --git a/meson.build b/meson.build
-index 23bd5ad..9e59729 100644
+index e163b84d..ba84f8f3 100644
 --- a/meson.build
 +++ b/meson.build
-@@ -54,6 +54,7 @@ all_extensions += [
-   'auto-move-windows',
+@@ -55,6 +55,7 @@ all_extensions += [
    'dash-to-dock',
+   'dash-to-panel',
    'disable-screenshield',
 +  'gesture-inhibitor',
    'native-window-placement',
    'no-hot-corner',
    'panel-favorites',
 -- 
-2.29.2
+2.32.0
 

@@ -6,7 +6,7 @@
 
 Name:           gnome-shell-extensions
 Version:        3.32.1
-Release:        20%{?dist}
+Release:        22%{?dist}
 Summary:        Modify and extend GNOME Shell functionality and behavior
 
 Group:          User Interface/Desktops
@@ -55,6 +55,7 @@ Enabled extensions:
   * apps-menu
   * auto-move-windows
   * dash-to-dock
+  * dash-to-panel
   * disable-screenshield
   * desktop-icons
   * gesture-inhibitor
@@ -156,6 +157,16 @@ Requires:       %{pkg_prefix}-common = %{version}-%{release}
 
 %description -n %{pkg_prefix}-dash-to-dock
 This GNOME Shell extension makes the dash available outside the activities overview.
+
+
+%package -n %{pkg_prefix}-dash-to-panel
+Summary:        Show the dash in the top bar
+Group:          User Interface/Desktops
+License:        GPLv2+
+Requires:       %{pkg_prefix}-common = %{version}-%{release}
+
+%description -n %{pkg_prefix}-dash-to-panel
+This GNOME Shell extension makes the dash available in the top bar
 
 
 %package -n %{pkg_prefix}-disable-screenshield
@@ -422,6 +433,11 @@ cp $RPM_SOURCE_DIR/gnome-classic.desktop $RPM_BUILD_ROOT%{_datadir}/xsessions
 %{_datadir}/gnome-shell/extensions/dash-to-dock*/
 
 
+%files -n %{pkg_prefix}-dash-to-panel
+%{_datadir}/glib-2.0/schemas/org.gnome.shell.extensions.dash-to-panel.gschema.xml
+%{_datadir}/gnome-shell/extensions/dash-to-panel*/
+
+
 %files -n %{pkg_prefix}-disable-screenshield
 %{_datadir}/gnome-shell/extensions/disable-screenshield*/
 
@@ -512,6 +528,14 @@ cp $RPM_SOURCE_DIR/gnome-classic.desktop $RPM_BUILD_ROOT%{_datadir}/xsessions
 
 
 %changelog
+* Tue Oct 19 2021 Florian Müllner <fmuellner@redhat.com> - 3.32.1-22
+- Install missing prefs file
+  Related: #1995814
+
+* Mon Oct 18 2021 Florian Müllner <fmuellner@redhat.com> - 3.32.1-21
+- Add dash-to-panel
+  Resolves: #1995814
+
 * Thu Aug 26 2021 Ray Strode <rstrode@redhat.com> - 3.32.1-20
 - Add extension for displaying heads up message
   Related: #1651378
