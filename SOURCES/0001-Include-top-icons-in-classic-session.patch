@@ -1,0 +1,32 @@
+From 4d57a258f50ab86506642fe8657e80077e9490fc Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Florian=20M=C3=BCllner?= <fmuellner@gnome.org>
+Date: Fri, 23 Feb 2018 16:56:46 +0100
+Subject: [PATCH] Include top-icons in classic session
+
+---
+ meson.build | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/meson.build b/meson.build
+index ada6b92..8f01fb3 100644
+--- a/meson.build
++++ b/meson.build
+@@ -31,6 +31,7 @@ classic_extensions = [
+   'desktop-icons',
+   'places-menu',
+   'launch-new-instance',
++  'top-icons',
+   'window-list'
+ ]
+ 
+@@ -49,7 +50,6 @@ all_extensions += [
+   'native-window-placement',
+   'panel-favorites',
+   'systemMonitor',
+-  'top-icons',
+   'updates-dialog',
+   'user-theme'
+ ]
+-- 
+2.28.0
+
