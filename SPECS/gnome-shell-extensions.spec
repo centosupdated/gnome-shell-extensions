@@ -6,7 +6,7 @@
 
 Name:           gnome-shell-extensions
 Version:        3.32.1
-Release:        20%{?dist}
+Release:        20%{?dist}.1
 Summary:        Modify and extend GNOME Shell functionality and behavior
 
 Group:          User Interface/Desktops
@@ -512,6 +512,10 @@ cp $RPM_SOURCE_DIR/gnome-classic.desktop $RPM_BUILD_ROOT%{_datadir}/xsessions
 
 
 %changelog
+* Wed Oct 27 2021 Tomas Pelka <tpelka@redhat.com> - 3.32.1-20.1
+- Moving new extension from buildroot to AppStream
+  Related: #2014404
+
 * Thu Aug 26 2021 Ray Strode <rstrode@redhat.com> - 3.32.1-20
 - Add extension for displaying heads up message
   Related: #1651378
