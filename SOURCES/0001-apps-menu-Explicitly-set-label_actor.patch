@@ -1,4 +1,4 @@
-From 813e1f83a42a0575ab3a5e38b30bcd1437d68652 Mon Sep 17 00:00:00 2001
+From fe13aa54e7c104f63689fcd15957ab16ffc0c3ef Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Florian=20M=C3=BCllner?= <fmuellner@gnome.org>
 Date: Thu, 17 Mar 2016 17:15:38 +0100
 Subject: [PATCH] apps-menu: Explicitly set label_actor
@@ -10,10 +10,10 @@ so set the label_actor explicitly as workaround.
  1 file changed, 3 insertions(+), 1 deletion(-)
 
 diff --git a/extensions/apps-menu/extension.js b/extensions/apps-menu/extension.js
-index 17285fd..0215c95 100644
+index 983a4e7..f8cef41 100644
 --- a/extensions/apps-menu/extension.js
 +++ b/extensions/apps-menu/extension.js
-@@ -112,7 +112,9 @@ class CategoryMenuItem extends PopupMenu.PopupBaseMenuItem {
+@@ -113,7 +113,9 @@ class CategoryMenuItem extends PopupMenu.PopupBaseMenuItem {
          else
              name = _('Favorites');
  
@@ -25,5 +25,5 @@ index 17285fd..0215c95 100644
          this.connect('notify::active', this._onActiveChanged.bind(this));
      }
 -- 
-2.28.0
+2.32.0
 

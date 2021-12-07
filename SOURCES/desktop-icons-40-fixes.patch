@@ -1,4 +1,4 @@
-From 8f9a1adcb9b8d62f537d53562c8324175310d577 Mon Sep 17 00:00:00 2001
+From afa394114c57197e96f18e7942729634ece5d3c4 Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Florian=20M=C3=BCllner?= <fmuellner@gnome.org>
 Date: Wed, 19 May 2021 16:46:59 +0200
 Subject: [PATCH 1/2] desktop-icons: Revert "Use GTK-Theme CSS for selected
@@ -150,10 +150,10 @@ index 61b4ce8..4fd31c3 100644
      text-shadow: 1px 1px black;
      color: white;
 -- 
-2.28.0
+2.32.0
 
 
-From 7f31b7697d3bacf53d5d37cb34642d82ea109a52 Mon Sep 17 00:00:00 2001
+From ca050d098240b3e757f172d2012f7d1b91db3ff6 Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Florian=20M=C3=BCllner?= <fmuellner@gnome.org>
 Date: Fri, 21 May 2021 00:50:52 +0200
 Subject: [PATCH 2/2] desktop-icons: Port prefs to GTK4
@@ -227,5 +227,5 @@ index 890bcdb..c390aa8 100644
  }
  
 -- 
-2.28.0
+2.32.0
 

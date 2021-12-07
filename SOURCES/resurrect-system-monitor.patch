@@ -1,4 +1,4 @@
-From 3178a99e48167ad31b1e52e9afc2041bfee34593 Mon Sep 17 00:00:00 2001
+From 2e00e631c7def6d58bdb1eb0fa3254ae82a37574 Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Florian=20M=C3=BCllner?= <fmuellner@gnome.org>
 Date: Wed, 17 May 2017 19:13:50 +0200
 Subject: [PATCH 1/6] extensions: Resurrect systemMonitor extension
@@ -26,7 +26,7 @@ This reverts commit c9a6421f362cd156cf731289eadc11f44f6970ac.
 
 diff --git a/extensions/systemMonitor/extension.js b/extensions/systemMonitor/extension.js
 new file mode 100644
-index 00000000..7b09df01
+index 0000000..7b09df0
 --- /dev/null
 +++ b/extensions/systemMonitor/extension.js
 @@ -0,0 +1,376 @@
@@ -408,7 +408,7 @@ index 00000000..7b09df01
 +}
 diff --git a/extensions/systemMonitor/meson.build b/extensions/systemMonitor/meson.build
 new file mode 100644
-index 00000000..48504f63
+index 0000000..48504f6
 --- /dev/null
 +++ b/extensions/systemMonitor/meson.build
 @@ -0,0 +1,5 @@
@@ -419,7 +419,7 @@ index 00000000..48504f63
 +)
 diff --git a/extensions/systemMonitor/metadata.json.in b/extensions/systemMonitor/metadata.json.in
 new file mode 100644
-index 00000000..fa750074
+index 0000000..fa75007
 --- /dev/null
 +++ b/extensions/systemMonitor/metadata.json.in
 @@ -0,0 +1,11 @@
@@ -436,7 +436,7 @@ index 00000000..fa750074
 +}
 diff --git a/extensions/systemMonitor/stylesheet.css b/extensions/systemMonitor/stylesheet.css
 new file mode 100644
-index 00000000..13f95ec7
+index 0000000..13f95ec
 --- /dev/null
 +++ b/extensions/systemMonitor/stylesheet.css
 @@ -0,0 +1,35 @@
@@ -476,7 +476,7 @@ index 00000000..13f95ec7
 +    font-weight: bold;
 +}
 diff --git a/meson.build b/meson.build
-index b95dfc30..ada6b921 100644
+index 6a2fdf0..afc0133 100644
 --- a/meson.build
 +++ b/meson.build
 @@ -48,6 +48,7 @@ all_extensions += [
@@ -488,10 +488,10 @@ index b95dfc30..ada6b921 100644
    'updates-dialog',
    'user-theme'
 -- 
-2.31.1
+2.32.0
 
 
-From d93f5edfc243dc065db74535de3db1222b483865 Mon Sep 17 00:00:00 2001
+From 59927edac1f40239d7926f0285249c933ea42caf Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Florian=20M=C3=BCllner?= <fmuellner@gnome.org>
 Date: Fri, 17 May 2019 22:55:48 +0000
 Subject: [PATCH 2/6] systemMonitor: Modernise code
@@ -507,7 +507,7 @@ Subject: [PATCH 2/6] systemMonitor: Modernise code
  1 file changed, 212 insertions(+), 210 deletions(-)
 
 diff --git a/extensions/systemMonitor/extension.js b/extensions/systemMonitor/extension.js
-index 7b09df01..f7c6a4a9 100644
+index 7b09df0..f7c6a4a 100644
 --- a/extensions/systemMonitor/extension.js
 +++ b/extensions/systemMonitor/extension.js
 @@ -1,56 +1,57 @@
@@ -1081,10 +1081,10 @@ index 7b09df01..f7c6a4a9 100644
  function init() {
      return new Extension();
 -- 
-2.31.1
+2.32.0
 
 
-From 84d881157d59a8701f351f69698edfbaf806898e Mon Sep 17 00:00:00 2001
+From 71e275ba45b09c5f8c6ca5445a459196dc65474b Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Florian=20M=C3=BCllner?= <fmuellner@gnome.org>
 Date: Wed, 26 May 2021 19:50:37 +0200
 Subject: [PATCH 3/6] systemMonitor: Make label property private
@@ -1096,7 +1096,7 @@ clash when we subclass St.Button.
  1 file changed, 18 insertions(+), 17 deletions(-)
 
 diff --git a/extensions/systemMonitor/extension.js b/extensions/systemMonitor/extension.js
-index f7c6a4a9..bde25a1d 100644
+index f7c6a4a..bde25a1 100644
 --- a/extensions/systemMonitor/extension.js
 +++ b/extensions/systemMonitor/extension.js
 @@ -19,6 +19,7 @@ const ITEM_HOVER_TIMEOUT = 300;
@@ -1187,10 +1187,10 @@ index f7c6a4a9..bde25a1d 100644
  
      _initValues() {
 -- 
-2.31.1
+2.32.0
 
 
-From fd961a7f6766e4c48d492bb4e37ee8bc250eb228 Mon Sep 17 00:00:00 2001
+From b310c3a5b532a18af38390021daa332961e404ef Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Florian=20M=C3=BCllner?= <fmuellner@gnome.org>
 Date: Wed, 17 May 2017 19:31:58 +0200
 Subject: [PATCH 4/6] systemMonitor: Move indicators to calendar
@@ -1206,7 +1206,7 @@ it up quickly).
  2 files changed, 50 insertions(+), 70 deletions(-)
 
 diff --git a/extensions/systemMonitor/extension.js b/extensions/systemMonitor/extension.js
-index bde25a1d..1fd01ab4 100644
+index bde25a1..1fd01ab 100644
 --- a/extensions/systemMonitor/extension.js
 +++ b/extensions/systemMonitor/extension.js
 @@ -2,10 +2,11 @@
@@ -1418,7 +1418,7 @@ index bde25a1d..1fd01ab4 100644
                  return;
  
 diff --git a/extensions/systemMonitor/stylesheet.css b/extensions/systemMonitor/stylesheet.css
-index 13f95ec7..978ac12a 100644
+index 13f95ec..978ac12 100644
 --- a/extensions/systemMonitor/stylesheet.css
 +++ b/extensions/systemMonitor/stylesheet.css
 @@ -1,17 +1,4 @@
@@ -1448,10 +1448,10 @@ index 13f95ec7..978ac12a 100644
  
  .extension-systemMonitor-indicator-label {
 -- 
-2.31.1
+2.32.0
 
 
-From 5796b0714f03cb1faa5cd70d50b46b57f67c4eea Mon Sep 17 00:00:00 2001
+From 432f525336a5da1a545546ab40f882f44ac42bb7 Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Florian=20M=C3=BCllner?= <fmuellner@gnome.org>
 Date: Thu, 18 May 2017 16:20:07 +0200
 Subject: [PATCH 5/6] systemMonitor: Handle clicks on section title
@@ -1467,7 +1467,7 @@ Fixes: https://gitlab.gnome.org/GNOME/gnome-shell-extensions3
  1 file changed, 17 insertions(+), 1 deletion(-)
 
 diff --git a/extensions/systemMonitor/extension.js b/extensions/systemMonitor/extension.js
-index 1fd01ab4..57bdb51f 100644
+index 1fd01ab..57bdb51 100644
 --- a/extensions/systemMonitor/extension.js
 +++ b/extensions/systemMonitor/extension.js
 @@ -300,6 +300,22 @@ class MemoryIndicator extends Indicator {
@@ -1503,10 +1503,10 @@ index 1fd01ab4..57bdb51f 100644
          for (let i = 0; i < INDICATORS.length; i++) {
              let indicator = new INDICATORS[i]();
 -- 
-2.31.1
+2.32.0
 
 
-From e762e2dd17cc62b9258e44458157997a07bbdbfa Mon Sep 17 00:00:00 2001
+From 657155f8f37a8d0ddf7c39dbff954d87202c681e Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Florian=20M=C3=BCllner?= <fmuellner@gnome.org>
 Date: Thu, 18 May 2017 18:00:17 +0200
 Subject: [PATCH 6/6] systemMonitor: Provide classic styling
@@ -1524,7 +1524,7 @@ Fixes: #4
 
 diff --git a/extensions/systemMonitor/classic.css b/extensions/systemMonitor/classic.css
 new file mode 100644
-index 00000000..946863dc
+index 0000000..946863d
 --- /dev/null
 +++ b/extensions/systemMonitor/classic.css
 @@ -0,0 +1,6 @@
@@ -1535,7 +1535,7 @@ index 00000000..946863dc
 +    border: 1px solid #a1a1a1;
 +}
 diff --git a/extensions/systemMonitor/meson.build b/extensions/systemMonitor/meson.build
-index 48504f63..b6548b14 100644
+index 48504f6..b6548b1 100644
 --- a/extensions/systemMonitor/meson.build
 +++ b/extensions/systemMonitor/meson.build
 @@ -3,3 +3,7 @@ extension_data += configure_file(
@@ -1547,5 +1547,5 @@ index 48504f63..b6548b14 100644
 +  extension_data += files('classic.css')
 +endif
 -- 
-2.31.1
+2.32.0
 

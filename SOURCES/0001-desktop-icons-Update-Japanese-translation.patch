@@ -1,4 +1,4 @@
-From 3e26797049c9cca7f40ffbe5432e1185ff6deb1e Mon Sep 17 00:00:00 2001
+From ba4208c00504439bad19de4680fac68210767798 Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Florian=20M=C3=BCllner?= <fmuellner@gnome.org>
 Date: Wed, 27 Jan 2021 11:51:28 +0100
 Subject: [PATCH] desktop-icons: Update Japanese translation
@@ -25,5 +25,5 @@ index 8eb7725..ddf1eb7 100644
  #: schemas/org.gnome.shell.extensions.desktop-icons.gschema.xml:11
  #, fuzzy
 -- 
-2.28.0
+2.32.0
 

@@ -7,7 +7,7 @@
 
 Name:           gnome-shell-extensions
 Version:        40.4
-Release:        1%{?dist}
+Release:        7%{?dist}
 Summary:        Modify and extend GNOME Shell functionality and behavior
 
 License:        GPLv2+
@@ -29,6 +29,10 @@ Patch006: 0001-Include-top-icons-in-classic-session.patch
 Patch007: 0001-desktop-icons-Update-Japanese-translation.patch
 Patch008: desktop-icons-40-fixes.patch
 Patch009: 0001-top-icons-Don-t-use-wm_class-as-role.patch
+Patch010: 0001-heads-up-display-Add-extension-for-showing-persisten.patch
+Patch011: 0001-Add-gesture-inhibitor-extension.patch
+Patch012: gnome-classic-wayland.patch
+Patch013: 0001-desktop-icons-Fix-stuck-grab-issue-with-rubber-bandi.patch
 
 %description
 GNOME Shell Extensions is a collection of extensions providing additional and
@@ -40,7 +44,9 @@ Enabled extensions:
   * dash-to-dock
   * desktop-icons
   * drive-menu
+  * gesture-inhibitor
   * launch-new-instance
+  * heads-up-display
   * native-window-placement
   * panel-favorites
   * places-menu
@@ -129,6 +135,16 @@ This GNOME Shell extension provides a panel status menu for accessing and
 unmounting removable devices.
 
 
+%package -n %{pkg_prefix}-gesture-inhibitor
+Summary:        Gesture inhibitor
+Group:          User Interface/Desktops
+License:        GPLv2+
+Requires:       %{pkg_prefix}-common = %{version}-%{release}
+
+%description -n %{pkg_prefix}-gesture-inhibitor
+This GNOME Shell extension allows disabling the default desktop gestures.
+
+
 %package -n %{pkg_prefix}-launch-new-instance
 Summary:        Always launch a new application instance for GNOME Shell
 License:        GPLv2+
@@ -137,6 +153,17 @@ Requires:       %{pkg_prefix}-common = %{version}-%{release}
 %description  -n %{pkg_prefix}-launch-new-instance
 This GNOME Shell extension modifies the behavior of clicking in the dash and app
 launcher to always launch a new application instance.
+
+
+%package -n %{pkg_prefix}-heads-up-display
+Summary:        Display persistent on-screen message
+Group:          User Interface/Desktops
+License:        GPLv3+
+Requires:       %{pkg_prefix}-common = %{version}-%{release}
+
+%description -n %{pkg_prefix}-heads-up-display
+This GNOME Shell extension displays a persistent message in the top middle of the screen.
+This message can appear on the login screen, lock screen, or regular user session.
 
 
 %package -n %{pkg_prefix}-native-window-placement
@@ -270,6 +297,9 @@ workspaces.
 %{_datadir}/gnome-shell/theme/gnome-classic-high-contrast.css
 %{_datadir}/gnome-shell/theme/gnome-classic.css
 %{_datadir}/xsessions/gnome-classic.desktop
+%{_datadir}/xsessions/gnome-classic-xorg.desktop
+%{_datadir}/wayland-sessions/gnome-classic.desktop
+%{_datadir}/wayland-sessions/gnome-classic-wayland.desktop
 %{_datadir}/glib-2.0/schemas/00_org.gnome.shell.extensions.classic.gschema.override
 
 %files -n %{pkg_prefix}-apps-menu
@@ -295,8 +325,18 @@ workspaces.
 %{_datadir}/gnome-shell/extensions/drive-menu*/
 
 
+%files -n %{pkg_prefix}-gesture-inhibitor
+%{_datadir}/glib-2.0/schemas/org.gnome.shell.extensions.gesture-inhibitor.gschema.xml
+%{_datadir}/gnome-shell/extensions/gesture-inhibitor*/
+
+
 %files -n %{pkg_prefix}-launch-new-instance
 %{_datadir}/gnome-shell/extensions/launch-new-instance*/
+
+
+%files -n %{pkg_prefix}-heads-up-display
+%{_datadir}/glib-2.0/schemas/org.gnome.shell.extensions.heads-up-display.gschema.xml
+%{_datadir}/gnome-shell/extensions/heads-up-display*/
 
 
 %files -n %{pkg_prefix}-native-window-placement
@@ -349,6 +389,30 @@ workspaces.
 
 
 %changelog
+* Thu Nov 18 2021 Florian Müllner <fmuellner@redhat.com> - 40.4-7
+- Prevent gnome-shell from re-enabling inhibited gestures
+  Resolves: #2013196
+
+* Mon Nov 08 2021 Jonas Ådahl <jadahl@redhat.com> - 40.4-6
+- Fix stuck grab on desktop-icons
+  Resolves: #2019715
+
+* Fri Oct 29 2021 Neal Gompa <ngompa@centosproject.org> - 40.4-5
+- Backport GNOME Classic session for Wayland
+  Resolves: #2015914
+
+* Wed Oct 20 2021 Florian Müllner <fmuellner@redhat.com> - 40.4-4
+- Adjust gesture-inhibitor extension to GNOME 40 changes
+  Resolves: #2013196
+
+* Wed Oct 20 2021 Florian Müllner <fmuellner@redhat.com> - 40.4-3
+- Add gesture-inhibitor extension
+  Resolves: #2013196
+
+* Mon Sep 27 2021 Ray Strode <rstrode@redhat.com> - 40.4-2
+- Add extension for displaying heads up message
+  Related: #2006985
+
 * Mon Aug 23 2021 Florian Müllner <fmuellner@redhat.com> - 40.4-1
 - Update to 40.4
   Resolves: #1995095
