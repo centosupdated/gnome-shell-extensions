@@ -6,7 +6,7 @@
 
 Name:           gnome-shell-extensions
 Version:        3.32.1
-Release:        25%{?dist}
+Release:        27%{?dist}
 Summary:        Modify and extend GNOME Shell functionality and behavior
 
 Group:          User Interface/Desktops
@@ -57,6 +57,7 @@ optional functionality to GNOME Shell.
 Enabled extensions:
   * apps-menu
   * auto-move-windows
+  * classification-banner
   * dash-to-dock
   * dash-to-panel
   * disable-screenshield
@@ -150,6 +151,16 @@ Requires:       %{pkg_prefix}-common = %{version}-%{release}
 This GNOME Shell extension enables easy workspace management. A specific
 workspace can be assigned to each application as soon as it creates a window, in
 a manner configurable with a GSettings key.
+
+
+%package -n %{pkg_prefix}-classification-banner
+Summary:        Display classification level banner in GNOME Shell
+Group:          User Interface/Desktops
+License:        GPLv2+
+Requires:       %{pkg_prefix}-common = %{version}-%{release}
+
+%description -n %{pkg_prefix}-classification-banner
+This GNOME Shell extension adds a banner that displays the classification level.
 
 
 %package -n %{pkg_prefix}-dash-to-dock
@@ -431,6 +442,11 @@ cp $RPM_SOURCE_DIR/gnome-classic.desktop $RPM_BUILD_ROOT%{_datadir}/xsessions
 %{_datadir}/gnome-shell/extensions/auto-move-windows*/
 
 
+%files -n %{pkg_prefix}-classification-banner
+%{_datadir}/glib-2.0/schemas/org.gnome.shell.extensions.classification-banner.gschema.xml
+%{_datadir}/gnome-shell/extensions/classification-banner*/
+
+
 %files -n %{pkg_prefix}-dash-to-dock
 %{_datadir}/glib-2.0/schemas/org.gnome.shell.extensions.dash-to-dock.gschema.xml
 %{_datadir}/gnome-shell/extensions/dash-to-dock*/
@@ -531,6 +547,14 @@ cp $RPM_SOURCE_DIR/gnome-classic.desktop $RPM_BUILD_ROOT%{_datadir}/xsessions
 
 
 %changelog
+* Tue Dec 14 2021 Florian Müllner <fmuellner@redhat.com> - 3.32.1-27
+- Keep classification banners on login/lock screen
+  Resolves: #1751336
+
+* Fri Dec 10 2021 Florian Müllner <fmuellner@redhat.com> - 3.32.1-26
+- Add classification-banner
+  Resolves: #1751336
+
 * Mon Nov 29 2021 Florian Müllner <fmuellner@redhat.com> - 3.32.1-25
 - Fix desktop-icons warning
   Resolves: #2026622
