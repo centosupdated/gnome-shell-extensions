@@ -6,7 +6,7 @@
 
 Name:           gnome-shell-extensions
 Version:        3.32.1
-Release:        20%{?dist}.1
+Release:        22%{?dist}
 Summary:        Modify and extend GNOME Shell functionality and behavior
 
 Group:          User Interface/Desktops
@@ -46,6 +46,8 @@ Patch0017:         desktop-icons-touch-support.patch
 Patch0018:         0001-Add-gesture-inhibitor-extension.patch
 Patch0019:         0001-top-icons-Don-t-use-wm_class-as-role.patch
 Patch0020:         0001-heads-up-display-Add-extension-for-showing-persisten.patch
+Patch0021:         0001-desktop-icons-Fix-stuck-grab-issue-with-rubber-bandi.patch
+Patch0022:         0001-gesture-inhibitor-Put-a-foot-down-with-self-enabling.patch
 
 %description
 GNOME Shell Extensions is a collection of extensions providing additional and
@@ -512,6 +514,14 @@ cp $RPM_SOURCE_DIR/gnome-classic.desktop $RPM_BUILD_ROOT%{_datadir}/xsessions
 
 
 %changelog
+* Thu Nov 04 2021 Carlos Garnacho <cgarnach@redhat.com> - 3.32.1-22
+- Fix gesture inhibitor extension with unfullscreen gesture
+  Resolves: #2009192
+
+* Tue Nov 02 2021 Jonas Ådahl <jadahl@redhat.com> - 3.32.1-21
+- Fix stuck grab on desktop-icons
+  Resolves: #2019405
+
 * Wed Oct 27 2021 Tomas Pelka <tpelka@redhat.com> - 3.32.1-20.1
 - Moving new extension from buildroot to AppStream
   Related: #2014404
