@@ -1,4 +1,4 @@
-From e27d37b9efed5f1266c6b27520a4698e9eb9d453 Mon Sep 17 00:00:00 2001
+From 95bf73c668eab5c222568bdb6a3030a5bed8d4d3 Mon Sep 17 00:00:00 2001
 From: rpm-build <rpm-build>
 Date: Thu, 28 Jan 2021 00:06:12 +0100
 Subject: [PATCH 1/5] Add gesture-inhibitor extension
@@ -170,12 +170,12 @@ index 00000000..37b93f21
 @@ -0,0 +1 @@
 +/* Add your custom extension styling here */
 diff --git a/meson.build b/meson.build
-index 78dee5b8..1bbda801 100644
+index 8b67435b..fd328df5 100644
 --- a/meson.build
 +++ b/meson.build
-@@ -47,6 +47,7 @@ all_extensions = default_extensions
- all_extensions += [
+@@ -48,6 +48,7 @@ all_extensions += [
    'auto-move-windows',
+   'classification-banner',
    'dash-to-dock',
 +  'gesture-inhibitor',
    'native-window-placement',
@@ -185,7 +185,7 @@ index 78dee5b8..1bbda801 100644
 2.33.1
 
 
-From 40604aa25af5a12c976b0ccdbd872bf48c49fdcf Mon Sep 17 00:00:00 2001
+From 89daf03fcc0f7b157e90a5ef4487e94e27fe8d38 Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Florian=20M=C3=BCllner?= <fmuellner@gnome.org>
 Date: Wed, 20 Oct 2021 19:48:46 +0200
 Subject: [PATCH 2/5] gesture-inhibitor: Fix up indentation
@@ -276,7 +276,7 @@ index e74ede2f..734d61cc 100644
 2.33.1
 
 
-From 57d53126e322b50f31de169f49bae6e3e01cca21 Mon Sep 17 00:00:00 2001
+From 00ffe8e51dbb8609461239d753d2215e66b2b76d Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Florian=20M=C3=BCllner?= <fmuellner@gnome.org>
 Date: Wed, 20 Oct 2021 19:47:05 +0200
 Subject: [PATCH 3/5] gesture-inhibitor: Adjust for GNOME 40 changes
@@ -347,7 +347,7 @@ index 1d67dcc0..4bdf9260 100644
 2.33.1
 
 
-From a771e6511ea8c9e4144a2417a63029524ae7cfb1 Mon Sep 17 00:00:00 2001
+From cd42930b27efbffdac6b259bf7417a4528f5bfdf Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Florian=20M=C3=BCllner?= <fmuellner@gnome.org>
 Date: Thu, 18 Nov 2021 15:54:23 +0100
 Subject: [PATCH 4/5] gesture-inhibitor: Unbind setting on disable
@@ -377,7 +377,7 @@ index 13586108..02b34ec4 100644
 2.33.1
 
 
-From b34018078a87bd52344b3a7cdef5eae1ac271d89 Mon Sep 17 00:00:00 2001
+From 294fe1f115d8c23e71608c34be296dd0080f2671 Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Florian=20M=C3=BCllner?= <fmuellner@gnome.org>
 Date: Thu, 18 Nov 2021 16:06:09 +0100
 Subject: [PATCH 5/5] gesture-inhibitor: Override :enabled property

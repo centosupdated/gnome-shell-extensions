@@ -1,4 +1,4 @@
-From 69f53c05798194c49ae897981c2fd37e0f15c489 Mon Sep 17 00:00:00 2001
+From 8beb3b27486fd50f74c15d2cf9ed8ca22fb546c2 Mon Sep 17 00:00:00 2001
 From: Ray Strode <rstrode@redhat.com>
 Date: Tue, 24 Aug 2021 15:03:57 -0400
 Subject: [PATCH] heads-up-display: Add extension for showing persistent heads
@@ -24,7 +24,7 @@ Subject: [PATCH] heads-up-display: Add extension for showing persistent heads
 
 diff --git a/extensions/heads-up-display/extension.js b/extensions/heads-up-display/extension.js
 new file mode 100644
-index 0000000..7cebfa9
+index 00000000..7cebfa99
 --- /dev/null
 +++ b/extensions/heads-up-display/extension.js
 @@ -0,0 +1,436 @@
@@ -466,7 +466,7 @@ index 0000000..7cebfa9
 +}
 diff --git a/extensions/heads-up-display/headsUpMessage.js b/extensions/heads-up-display/headsUpMessage.js
 new file mode 100644
-index 0000000..87a8c8b
+index 00000000..87a8c8ba
 --- /dev/null
 +++ b/extensions/heads-up-display/headsUpMessage.js
 @@ -0,0 +1,170 @@
@@ -642,7 +642,7 @@ index 0000000..87a8c8b
 +});
 diff --git a/extensions/heads-up-display/meson.build b/extensions/heads-up-display/meson.build
 new file mode 100644
-index 0000000..40c3de0
+index 00000000..40c3de0a
 --- /dev/null
 +++ b/extensions/heads-up-display/meson.build
 @@ -0,0 +1,8 @@
@@ -656,7 +656,7 @@ index 0000000..40c3de0
 +extension_schemas += files(metadata_conf.get('gschemaname') + '.gschema.xml')
 diff --git a/extensions/heads-up-display/metadata.json.in b/extensions/heads-up-display/metadata.json.in
 new file mode 100644
-index 0000000..e7ab71a
+index 00000000..e7ab71aa
 --- /dev/null
 +++ b/extensions/heads-up-display/metadata.json.in
 @@ -0,0 +1,11 @@
@@ -673,7 +673,7 @@ index 0000000..e7ab71a
 +}
 diff --git a/extensions/heads-up-display/org.gnome.shell.extensions.heads-up-display.gschema.xml b/extensions/heads-up-display/org.gnome.shell.extensions.heads-up-display.gschema.xml
 new file mode 100644
-index 0000000..ea1f377
+index 00000000..ea1f3774
 --- /dev/null
 +++ b/extensions/heads-up-display/org.gnome.shell.extensions.heads-up-display.gschema.xml
 @@ -0,0 +1,54 @@
@@ -733,7 +733,7 @@ index 0000000..ea1f377
 +</schemalist>
 diff --git a/extensions/heads-up-display/prefs.js b/extensions/heads-up-display/prefs.js
 new file mode 100644
-index 0000000..a7106e0
+index 00000000..a7106e07
 --- /dev/null
 +++ b/extensions/heads-up-display/prefs.js
 @@ -0,0 +1,194 @@
@@ -933,7 +933,7 @@ index 0000000..a7106e0
 +}
 diff --git a/extensions/heads-up-display/stylesheet.css b/extensions/heads-up-display/stylesheet.css
 new file mode 100644
-index 0000000..9303446
+index 00000000..93034469
 --- /dev/null
 +++ b/extensions/heads-up-display/stylesheet.css
 @@ -0,0 +1,32 @@
@@ -970,37 +970,10 @@ index 0000000..9303446
 +    text-align: center;
 +}
 diff --git a/meson.build b/meson.build
-index 78dee5b..ad5949b 100644
+index 582535c4..ecc86fc8 100644
 --- a/meson.build
 +++ b/meson.build
-@@ -11,60 +11,61 @@ gnome = import('gnome')
- i18n = import('i18n')
- 
- datadir = get_option('datadir')
- 
- shelldir = join_paths(datadir, 'gnome-shell')
- extensiondir = join_paths(shelldir, 'extensions')
- modedir = join_paths(shelldir, 'modes')
- themedir = join_paths(shelldir, 'theme')
- 
- schemadir = join_paths(datadir, 'glib-2.0', 'schemas')
- sessiondir = join_paths(datadir, 'gnome-session', 'sessions')
- xsessiondir = join_paths(datadir, 'xsessions')
- 
- ver_arr = meson.project_version().split('.')
- shell_version = ver_arr[0]
- 
- uuid_suffix = '@gnome-shell-extensions.gcampax.github.com'
- 
- classic_extensions = [
-   'apps-menu',
-   'desktop-icons',
-   'places-menu',
-   'launch-new-instance',
-   'top-icons',
-   'window-list'
- ]
- 
+@@ -39,6 +39,7 @@ classic_extensions = [
  default_extensions = classic_extensions
  default_extensions += [
    'drive-menu',
@@ -1008,33 +981,6 @@ index 78dee5b..ad5949b 100644
    'screenshot-window-sizer',
    'windowsNavigator',
    'workspace-indicator'
- ]
- 
- all_extensions = default_extensions
- all_extensions += [
-   'auto-move-windows',
-   'dash-to-dock',
-   'native-window-placement',
-   'panel-favorites',
-   'systemMonitor',
-   'updates-dialog',
-   'user-theme'
- ]
- 
- enabled_extensions = get_option('enable_extensions')
- 
- if enabled_extensions.length() == 0
-   set = get_option('extension_set')
- 
-   if set == 'classic'
-     enabled_extensions += classic_extensions
-   elif set == 'default'
-     enabled_extensions += default_extensions
-   elif set == 'all'
-     enabled_extensions += all_extensions
-   endif
- endif
- 
 -- 
-2.31.1
+2.33.1
 

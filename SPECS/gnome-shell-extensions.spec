@@ -6,8 +6,8 @@
 %global tarball_version %%(echo %{version} | tr '~' '.')
 
 Name:           gnome-shell-extensions
-Version:        40.4
-Release:        7%{?dist}
+Version:        40.5
+Release:        4%{?dist}
 Summary:        Modify and extend GNOME Shell functionality and behavior
 
 License:        GPLv2+
@@ -41,6 +41,7 @@ optional functionality to GNOME Shell.
 Enabled extensions:
   * apps-menu
   * auto-move-windows
+  * classification-banner
   * dash-to-dock
   * desktop-icons
   * drive-menu
@@ -105,6 +106,16 @@ Requires:       %{pkg_prefix}-common = %{version}-%{release}
 This GNOME Shell extension enables easy workspace management. A specific
 workspace can be assigned to each application as soon as it creates a window, in
 a manner configurable with a GSettings key.
+
+
+%package -n %{pkg_prefix}-classification-banner
+Summary:        Display classification level banner in GNOME Shell
+Group:          User Interface/Desktops
+License:        GPLv2+
+Requires:       %{pkg_prefix}-common = %{version}-%{release}
+
+%description -n %{pkg_prefix}-classification-banner
+This GNOME Shell extension adds a banner that displays the classification level.
 
 
 %package -n %{pkg_prefix}-dash-to-dock
@@ -311,6 +322,11 @@ workspaces.
 %{_datadir}/gnome-shell/extensions/auto-move-windows*/
 
 
+%files -n %{pkg_prefix}-classification-banner
+%{_datadir}/glib-2.0/schemas/org.gnome.shell.extensions.classification-banner.gschema.xml
+%{_datadir}/gnome-shell/extensions/classification-banner*/
+
+
 %files -n %{pkg_prefix}-dash-to-dock
 %{_datadir}/glib-2.0/schemas/org.gnome.shell.extensions.dash-to-dock.gschema.xml
 %{_datadir}/gnome-shell/extensions/dash-to-dock*/
@@ -389,6 +405,26 @@ workspaces.
 
 
 %changelog
+* Tue Dec 14 2021 Florian Müllner <fmuellner@redhat.com> - 40.5-4
+- Allow classification banners on lock/login screen
+  Resolves: #2031186
+
+* Tue Dec 14 2021 Florian Müllner <fmuellner@redhat.com> - 40.5-3
+- Fix classification-banner preferences
+  Resolves: #2031186
+
+* Tue Dec 14 2021 Florian Müllner <fmuellner@redhat.com> - 40.5-2
+- Add classification-banner
+  Resolves: #2031186
+
+* Mon Dec 13 2021 Florian Müllner <fmuellner@redhat.com> - 40.5-1
+- Update to 40.5
+  Resolves: #2031654
+
+* Tue Nov 30 2021 Florian Müllner <fmuellner@redhat.com> - 40.4-8
+- Fix on-screen keyboard when showing window-list
+  Resolves: #2019866
+
 * Thu Nov 18 2021 Florian Müllner <fmuellner@redhat.com> - 40.4-7
 - Prevent gnome-shell from re-enabling inhibited gestures
   Resolves: #2013196
