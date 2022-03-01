@@ -6,8 +6,8 @@
 %global tarball_version %%(echo %{version} | tr '~' '.')
 
 Name:           gnome-shell-extensions
-Version:        40.5
-Release:        4%{?dist}
+Version:        40.6
+Release:        1%{?dist}
 Summary:        Modify and extend GNOME Shell functionality and behavior
 
 License:        GPLv2+
@@ -405,6 +405,10 @@ workspaces.
 
 
 %changelog
+* Tue Feb 22 2022 Florian Müllner <fmuellner@redhat.com> - 40.6-1
+- Update to 40.6
+  Resolves: #2056410
+
 * Tue Dec 14 2021 Florian Müllner <fmuellner@redhat.com> - 40.5-4
 - Allow classification banners on lock/login screen
   Resolves: #2031186
