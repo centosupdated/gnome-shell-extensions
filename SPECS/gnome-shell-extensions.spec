@@ -6,7 +6,7 @@
 
 Name:           gnome-shell-extensions
 Version:        3.32.1
-Release:        20%{?dist}
+Release:        27%{?dist}
 Summary:        Modify and extend GNOME Shell functionality and behavior
 
 Group:          User Interface/Desktops
@@ -46,6 +46,9 @@ Patch0017:         desktop-icons-touch-support.patch
 Patch0018:         0001-Add-gesture-inhibitor-extension.patch
 Patch0019:         0001-top-icons-Don-t-use-wm_class-as-role.patch
 Patch0020:         0001-heads-up-display-Add-extension-for-showing-persisten.patch
+Patch0021:         0001-desktop-icons-Fix-stuck-grab-issue-with-rubber-bandi.patch
+Patch0022:         0001-gesture-inhibitor-Put-a-foot-down-with-self-enabling.patch
+Patch0023:         0001-desktop-icons-Use-a-single-unique-name-to-access-nau.patch
 
 %description
 GNOME Shell Extensions is a collection of extensions providing additional and
@@ -54,7 +57,9 @@ optional functionality to GNOME Shell.
 Enabled extensions:
   * apps-menu
   * auto-move-windows
+  * classification-banner
   * dash-to-dock
+  * dash-to-panel
   * disable-screenshield
   * desktop-icons
   * gesture-inhibitor
@@ -148,6 +153,16 @@ workspace can be assigned to each application as soon as it creates a window, in
 a manner configurable with a GSettings key.
 
 
+%package -n %{pkg_prefix}-classification-banner
+Summary:        Display classification level banner in GNOME Shell
+Group:          User Interface/Desktops
+License:        GPLv2+
+Requires:       %{pkg_prefix}-common = %{version}-%{release}
+
+%description -n %{pkg_prefix}-classification-banner
+This GNOME Shell extension adds a banner that displays the classification level.
+
+
 %package -n %{pkg_prefix}-dash-to-dock
 Summary:        Show the dash outside the activities overview
 Group:          User Interface/Desktops
@@ -156,6 +171,16 @@ Requires:       %{pkg_prefix}-common = %{version}-%{release}
 
 %description -n %{pkg_prefix}-dash-to-dock
 This GNOME Shell extension makes the dash available outside the activities overview.
+
+
+%package -n %{pkg_prefix}-dash-to-panel
+Summary:        Show the dash in the top bar
+Group:          User Interface/Desktops
+License:        GPLv2+
+Requires:       %{pkg_prefix}-common = %{version}-%{release}
+
+%description -n %{pkg_prefix}-dash-to-panel
+This GNOME Shell extension makes the dash available in the top bar
 
 
 %package -n %{pkg_prefix}-disable-screenshield
@@ -417,9 +442,19 @@ cp $RPM_SOURCE_DIR/gnome-classic.desktop $RPM_BUILD_ROOT%{_datadir}/xsessions
 %{_datadir}/gnome-shell/extensions/auto-move-windows*/
 
 
+%files -n %{pkg_prefix}-classification-banner
+%{_datadir}/glib-2.0/schemas/org.gnome.shell.extensions.classification-banner.gschema.xml
+%{_datadir}/gnome-shell/extensions/classification-banner*/
+
+
 %files -n %{pkg_prefix}-dash-to-dock
 %{_datadir}/glib-2.0/schemas/org.gnome.shell.extensions.dash-to-dock.gschema.xml
 %{_datadir}/gnome-shell/extensions/dash-to-dock*/
+
+
+%files -n %{pkg_prefix}-dash-to-panel
+%{_datadir}/glib-2.0/schemas/org.gnome.shell.extensions.dash-to-panel.gschema.xml
+%{_datadir}/gnome-shell/extensions/dash-to-panel*/
 
 
 %files -n %{pkg_prefix}-disable-screenshield
@@ -512,6 +547,34 @@ cp $RPM_SOURCE_DIR/gnome-classic.desktop $RPM_BUILD_ROOT%{_datadir}/xsessions
 
 
 %changelog
+* Tue Dec 14 2021 Florian Müllner <fmuellner@redhat.com> - 3.32.1-27
+- Keep classification banners on login/lock screen
+  Resolves: #1751336
+
+* Fri Dec 10 2021 Florian Müllner <fmuellner@redhat.com> - 3.32.1-26
+- Add classification-banner
+  Resolves: #1751336
+
+* Mon Nov 29 2021 Florian Müllner <fmuellner@redhat.com> - 3.32.1-25
+- Fix desktop-icons warning
+  Resolves: #2026622
+
+* Thu Nov 04 2021 Carlos Garnacho <cgarnach@redhat.com> - 3.32.1-24
+- Fix gesture inhibitor extension with unfullscreen gesture
+  Resolves: #1988906
+
+* Tue Nov 02 2021 Jonas Ådahl <jadahl@redhat.com> - 3.32.1-23
+- Fix stuck grab on desktop-icons
+  Resolves: #1984956
+
+* Tue Oct 19 2021 Florian Müllner <fmuellner@redhat.com> - 3.32.1-22
+- Install missing prefs file
+  Related: #1995814
+
+* Mon Oct 18 2021 Florian Müllner <fmuellner@redhat.com> - 3.32.1-21
+- Add dash-to-panel
+  Resolves: #1995814
+
 * Thu Aug 26 2021 Ray Strode <rstrode@redhat.com> - 3.32.1-20
 - Add extension for displaying heads up message
   Related: #1651378
