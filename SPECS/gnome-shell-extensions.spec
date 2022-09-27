@@ -6,7 +6,7 @@
 
 Name:           gnome-shell-extensions
 Version:        3.32.1
-Release:        27%{?dist}
+Release:        28%{?dist}
 Summary:        Modify and extend GNOME Shell functionality and behavior
 
 Group:          User Interface/Desktops
@@ -49,6 +49,7 @@ Patch0020:         0001-heads-up-display-Add-extension-for-showing-persisten.pat
 Patch0021:         0001-desktop-icons-Fix-stuck-grab-issue-with-rubber-bandi.patch
 Patch0022:         0001-gesture-inhibitor-Put-a-foot-down-with-self-enabling.patch
 Patch0023:         0001-desktop-icons-Use-a-single-unique-name-to-access-nau.patch
+Patch0024:         window-list-touch.patch
 
 %description
 GNOME Shell Extensions is a collection of extensions providing additional and
@@ -547,6 +548,10 @@ cp $RPM_SOURCE_DIR/gnome-classic.desktop $RPM_BUILD_ROOT%{_datadir}/xsessions
 
 
 %changelog
+* Wed Jun 22 2022 Florian Müllner <fmuellner@redhat.com> - 3.32.1-28
+- Improve window-list on touch
+  Resolves: #2050000
+
 * Tue Dec 14 2021 Florian Müllner <fmuellner@redhat.com> - 3.32.1-27
 - Keep classification banners on login/lock screen
   Resolves: #1751336
