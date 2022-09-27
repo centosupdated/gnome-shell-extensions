@@ -6,8 +6,8 @@
 %global tarball_version %%(echo %{version} | tr '~' '.')
 
 Name:           gnome-shell-extensions
-Version:        40.6
-Release:        1%{?dist}
+Version:        40.7
+Release:        2%{?dist}
 Summary:        Modify and extend GNOME Shell functionality and behavior
 
 License:        GPLv2+
@@ -77,6 +77,7 @@ This package provides common data files shared by various extensions.
 Summary:        GNOME "classic" mode session
 License:        GPLv2+
 Requires:       %{pkg_prefix}-apps-menu = %{version}-%{release}
+Requires:       %{pkg_prefix}-desktop-icons = %{version}-%{release}
 Requires:       %{pkg_prefix}-launch-new-instance = %{version}-%{release}
 Requires:       %{pkg_prefix}-places-menu = %{version}-%{release}
 Requires:       %{pkg_prefix}-window-list = %{version}-%{release}
@@ -405,6 +406,14 @@ workspaces.
 
 
 %changelog
+* Fri May 13 2022 Florian Müllner <fmuellner@redhat.com> - 40.7-2
+- Require desktop-icons for classic session
+  Resolves: #2047697
+
+* Wed Apr 13 2022 Florian Müllner <fmuellner@redhat.com> - 40.7-1
+- Update to 40.7
+  Resolves: #2066168
+
 * Tue Feb 22 2022 Florian Müllner <fmuellner@redhat.com> - 40.6-1
 - Update to 40.6
   Resolves: #2056410
