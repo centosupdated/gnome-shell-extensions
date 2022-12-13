@@ -6,7 +6,7 @@
 
 Name:           gnome-shell-extensions
 Version:        3.32.1
-Release:        29%{?dist}
+Release:        30%{?dist}
 Summary:        Modify and extend GNOME Shell functionality and behavior
 
 Group:          User Interface/Desktops
@@ -51,6 +51,8 @@ Patch0022:         0001-gesture-inhibitor-Put-a-foot-down-with-self-enabling.pat
 Patch0023:         0001-desktop-icons-Use-a-single-unique-name-to-access-nau.patch
 Patch0024:         window-list-touch.patch
 Patch0025:         0001-auto-move-windows-Don-t-move-windows-already-on-all-.patch
+Patch0026:         0001-fileItem-Just-destroy-menus.patch
+Patch0027:         0001-fileItem-Support-.desktop-files-of-type-Link.patch
 
 %description
 GNOME Shell Extensions is a collection of extensions providing additional and
@@ -549,6 +551,12 @@ cp $RPM_SOURCE_DIR/gnome-classic.desktop $RPM_BUILD_ROOT%{_datadir}/xsessions
 
 
 %changelog
+* Fri Dec 09 2022 Florian Müllner <fmuellner@redhat.com> - 3.32.1-30
+- Fix stuck grab if disabled with open context menu
+  Resolves: #2149670
+- Support .desktop files of type Link
+  Resolves: #2143825
+
 * Mon Aug 29 2022 Jonas Ådahl <jadahl@redhat.com> - 3.32.1-29
 - Avoid invalid window management in auto-move-windows
   Resolves: #2089311
