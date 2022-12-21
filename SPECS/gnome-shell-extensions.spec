@@ -6,7 +6,7 @@
 
 Name:           gnome-shell-extensions
 Version:        3.32.1
-Release:        30%{?dist}
+Release:        31%{?dist}
 Summary:        Modify and extend GNOME Shell functionality and behavior
 
 Group:          User Interface/Desktops
@@ -53,6 +53,8 @@ Patch0024:         window-list-touch.patch
 Patch0025:         0001-auto-move-windows-Don-t-move-windows-already-on-all-.patch
 Patch0026:         0001-fileItem-Just-destroy-menus.patch
 Patch0027:         0001-fileItem-Support-.desktop-files-of-type-Link.patch
+Patch0028:         0001-classification-banner-Handle-fullscreen-monitors.patch
+Patch0029:         0001-gesture-inhibitor-Allow-inhibiting-workspace-switch-.patch
 
 %description
 GNOME Shell Extensions is a collection of extensions providing additional and
@@ -551,6 +553,12 @@ cp $RPM_SOURCE_DIR/gnome-classic.desktop $RPM_BUILD_ROOT%{_datadir}/xsessions
 
 
 %changelog
+* Wed Dec 14 2022 Florian Müllner <fmuellner@redhat.com> - 3.32.1-31
+- Adjust classification banner position in fullscreen
+  Resolves: #2150107
+- Allow inhibiting workspace switch gesture
+  Resolves: #2138109
+
 * Fri Dec 09 2022 Florian Müllner <fmuellner@redhat.com> - 3.32.1-30
 - Fix stuck grab if disabled with open context menu
   Resolves: #2149670
