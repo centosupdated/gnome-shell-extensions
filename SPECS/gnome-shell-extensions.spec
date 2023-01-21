@@ -6,7 +6,7 @@
 
 Name:           gnome-shell-extensions
 Version:        3.32.1
-Release:        32%{?dist}
+Release:        33%{?dist}
 Summary:        Modify and extend GNOME Shell functionality and behavior
 
 Group:          User Interface/Desktops
@@ -55,6 +55,7 @@ Patch0026:         0001-fileItem-Just-destroy-menus.patch
 Patch0027:         0001-fileItem-Support-.desktop-files-of-type-Link.patch
 Patch0028:         0001-classification-banner-Handle-fullscreen-monitors.patch
 Patch0029:         0001-gesture-inhibitor-Allow-inhibiting-workspace-switch-.patch
+Patch0030:         0001-desktop-icons-Don-t-use-blocking-IO.patch
 
 %description
 GNOME Shell Extensions is a collection of extensions providing additional and
@@ -568,6 +569,10 @@ cp $RPM_SOURCE_DIR/gnome-classic.desktop $RPM_BUILD_ROOT%{_datadir}/xsessions
 
 
 %changelog
+* Tue Jan 17 2023 Florian Müllner <fmuellner@redhat.com> - 3.32.1-33
+- Avoid blocking IO in desktop-icons
+  Resolves: #2162017
+
 * Thu Jan 12 2023 Florian Müllner <fmuellner@redhat.com> - 3.32.1-32
 - Add custom-menu extension
   Resolves: #2033572
