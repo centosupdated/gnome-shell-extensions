@@ -7,7 +7,7 @@
 
 Name:           gnome-shell-extensions
 Version:        40.7
-Release:        2%{?dist}
+Release:        7%{?dist}
 Summary:        Modify and extend GNOME Shell functionality and behavior
 
 License:        GPLv2+
@@ -33,6 +33,13 @@ Patch010: 0001-heads-up-display-Add-extension-for-showing-persisten.patch
 Patch011: 0001-Add-gesture-inhibitor-extension.patch
 Patch012: gnome-classic-wayland.patch
 Patch013: 0001-desktop-icons-Fix-stuck-grab-issue-with-rubber-bandi.patch
+Patch014: window-list-touch.patch
+Patch015: 0001-classification-banner-Handle-fullscreen-monitors.patch
+Patch016: 0001-desktop-icons-Don-t-grab-focus-on-click.patch
+Patch017: 0001-desktopManager-Hook-into-LayoutManager-to-create-gri.patch
+Patch018: 0001-gesture-inhibitor-Allow-inhibiting-workspace-switch-.patch
+Patch019: 0001-desktop-icons-Don-t-use-blocking-IO.patch
+Patch020: 0001-window-list-Explicitly-dispose-settings-on-destroy.patch
 
 %description
 GNOME Shell Extensions is a collection of extensions providing additional and
@@ -42,6 +49,7 @@ Enabled extensions:
   * apps-menu
   * auto-move-windows
   * classification-banner
+  * custom-menu
   * dash-to-dock
   * desktop-icons
   * drive-menu
@@ -117,6 +125,16 @@ Requires:       %{pkg_prefix}-common = %{version}-%{release}
 
 %description -n %{pkg_prefix}-classification-banner
 This GNOME Shell extension adds a banner that displays the classification level.
+
+
+%package -n %{pkg_prefix}-custom-menu
+Summary:        Add a custom menu to the desktop
+Group:          User Interface/Desktops
+License:        GPLv2+
+Requires:       %{pkg_prefix}-common = %{version}-%{release}
+
+%description -n %{pkg_prefix}-custom-menu
+This GNOME Shell extension adds a custom menu to the desktop background.
 
 
 %package -n %{pkg_prefix}-dash-to-dock
@@ -328,6 +346,10 @@ workspaces.
 %{_datadir}/gnome-shell/extensions/classification-banner*/
 
 
+%files -n %{pkg_prefix}-custom-menu
+%{_datadir}/gnome-shell/extensions/custom-menu*/
+
+
 %files -n %{pkg_prefix}-dash-to-dock
 %{_datadir}/glib-2.0/schemas/org.gnome.shell.extensions.dash-to-dock.gschema.xml
 %{_datadir}/gnome-shell/extensions/dash-to-dock*/
@@ -406,6 +428,32 @@ workspaces.
 
 
 %changelog
+* Wed Feb 15 2023 Florian Müllner <fmuellner@redhat.com> - 40.7-7
+- Fix crash on `dconf update`
+  Resolves: #2170067
+
+* Wed Jan 18 2023 Florian Müllner <fmuellner@redhat.com> - 40.7-6
+- Avoid blocking IO in desktop-icons
+  Resolves: #2162019
+
+* Thu Jan 12 2023 Florian Müllner <fmuellner@redhat.com> - 40.7-5
+- Add custom-menu extension
+  Resolves: #2160553
+
+* Wed Dec 14 2022 Florian Müllner <fmuellner@redhat.com> - 40.7-4
+- Adjust classification banner position in fullscreen
+  Resolves: #2153524
+- Don't grab focus when clicking desktop grid
+  Resolves: #2150001
+- Make desktop icons resilient to background reloads
+  Resolves: #2139895
+- Allow disabling workspace switch gesture
+  Resolves: #2154358
+
+* Wed Jun 22 2022 Florian Müllner <fmuellner@redhat.com> - 40.7-3
+- Improve window-list on touch
+  Resolves: #2099286
+
 * Fri May 13 2022 Florian Müllner <fmuellner@redhat.com> - 40.7-2
 - Require desktop-icons for classic session
   Resolves: #2047697
