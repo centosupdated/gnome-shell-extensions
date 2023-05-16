@@ -6,7 +6,7 @@
 
 Name:           gnome-shell-extensions
 Version:        3.32.1
-Release:        29%{?dist}
+Release:        33%{?dist}
 Summary:        Modify and extend GNOME Shell functionality and behavior
 
 Group:          User Interface/Desktops
@@ -51,6 +51,11 @@ Patch0022:         0001-gesture-inhibitor-Put-a-foot-down-with-self-enabling.pat
 Patch0023:         0001-desktop-icons-Use-a-single-unique-name-to-access-nau.patch
 Patch0024:         window-list-touch.patch
 Patch0025:         0001-auto-move-windows-Don-t-move-windows-already-on-all-.patch
+Patch0026:         0001-fileItem-Just-destroy-menus.patch
+Patch0027:         0001-fileItem-Support-.desktop-files-of-type-Link.patch
+Patch0028:         0001-classification-banner-Handle-fullscreen-monitors.patch
+Patch0029:         0001-gesture-inhibitor-Allow-inhibiting-workspace-switch-.patch
+Patch0030:         0001-desktop-icons-Don-t-use-blocking-IO.patch
 
 %description
 GNOME Shell Extensions is a collection of extensions providing additional and
@@ -60,6 +65,7 @@ Enabled extensions:
   * apps-menu
   * auto-move-windows
   * classification-banner
+  * custom-menu
   * dash-to-dock
   * dash-to-panel
   * disable-screenshield
@@ -163,6 +169,16 @@ Requires:       %{pkg_prefix}-common = %{version}-%{release}
 
 %description -n %{pkg_prefix}-classification-banner
 This GNOME Shell extension adds a banner that displays the classification level.
+
+
+%package -n %{pkg_prefix}-custom-menu
+Summary:        Add a custom menu to the desktop
+Group:          User Interface/Desktops
+License:        GPLv2+
+Requires:       %{pkg_prefix}-common = %{version}-%{release}
+
+%description -n %{pkg_prefix}-custom-menu
+This GNOME Shell extension adds a custom menu to the desktop background.
 
 
 %package -n %{pkg_prefix}-dash-to-dock
@@ -449,6 +465,10 @@ cp $RPM_SOURCE_DIR/gnome-classic.desktop $RPM_BUILD_ROOT%{_datadir}/xsessions
 %{_datadir}/gnome-shell/extensions/classification-banner*/
 
 
+%files -n %{pkg_prefix}-custom-menu
+%{_datadir}/gnome-shell/extensions/custom-menu*/
+
+
 %files -n %{pkg_prefix}-dash-to-dock
 %{_datadir}/glib-2.0/schemas/org.gnome.shell.extensions.dash-to-dock.gschema.xml
 %{_datadir}/gnome-shell/extensions/dash-to-dock*/
@@ -549,6 +569,26 @@ cp $RPM_SOURCE_DIR/gnome-classic.desktop $RPM_BUILD_ROOT%{_datadir}/xsessions
 
 
 %changelog
+* Tue Jan 17 2023 Florian Müllner <fmuellner@redhat.com> - 3.32.1-33
+- Avoid blocking IO in desktop-icons
+  Resolves: #2162017
+
+* Thu Jan 12 2023 Florian Müllner <fmuellner@redhat.com> - 3.32.1-32
+- Add custom-menu extension
+  Resolves: #2033572
+
+* Wed Dec 14 2022 Florian Müllner <fmuellner@redhat.com> - 3.32.1-31
+- Adjust classification banner position in fullscreen
+  Resolves: #2150107
+- Allow inhibiting workspace switch gesture
+  Resolves: #2138109
+
+* Fri Dec 09 2022 Florian Müllner <fmuellner@redhat.com> - 3.32.1-30
+- Fix stuck grab if disabled with open context menu
+  Resolves: #2149670
+- Support .desktop files of type Link
+  Resolves: #2143825
+
 * Mon Aug 29 2022 Jonas Ådahl <jadahl@redhat.com> - 3.32.1-29
 - Avoid invalid window management in auto-move-windows
   Resolves: #2089311
